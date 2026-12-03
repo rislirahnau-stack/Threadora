@@ -406,7 +406,6 @@ function OtpScreen({ phone, onChange, onVerified, notify }:
             {seconds > 0
               ? <span className="sent-to"><I.Hourglass size={13} /> Resend code in 0:{String(seconds).padStart(2, '0')}</span>
               : <button type="button" className="link" onClick={resend}>Resend code</button>}
-            <span>Demo: any code works · 000000 = wrong</span>
           </div>
         </div>
         <div className="actions">
