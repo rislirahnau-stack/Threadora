@@ -117,7 +117,7 @@ export default function App() {
     )
   }
 
-  const step = { mobile: 1, otp: 1, details: 2, categories: 3, review: 4 }[screen as string] ?? 5
+  const step = ({ mobile: 1, otp: 1, details: 2, categories: 3, review: 4 } as Record<string, number>)[screen] ?? 5
   const art: Record<string, ReactNode> = {
     mobile: <Shop />, otp: <PhoneSms />, details: <Card />, categories: <Rack />,
     review: <BundlesPhone sent />, waiting: <BundlesPhone />, approved: <BundlesPhone />, ready: <Shop />,
@@ -232,10 +232,9 @@ function Stepper({ current }: { current: number }) {
   )
 }
 
-function Panel({ title, lead, children, extra }: { title: string; lead?: ReactNode; children: ReactNode; extra?: ReactNode }) {
+function Panel({ title, lead, children }: { title: string; lead?: ReactNode; children: ReactNode }) {
   return (
     <section className="panel">
-      {extra}
       <h1>{title}</h1>
       {lead && <p className="lead">{lead}</p>}
       {children}
