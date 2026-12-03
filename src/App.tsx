@@ -82,7 +82,7 @@ export default function App() {
 
   const restart = () => {
     clearDraft()
-    setPhone(''); setName(''); setPhoto(null); setCats([]); setResumeTo(null)
+    setPhone(''); setName(''); setPhoto(null); setCats([]); setResumeTo(null); setSentAt(null); setApprovedAt(null)
     go('splash')
   }
 
