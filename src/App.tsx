@@ -188,7 +188,7 @@ export default function App() {
           />
         )}
         {screen === 'waiting' && (
-          <WaitingScreen sentAt={sentAt ?? new Date()} onBackToLogin={() => go('mobile')} />
+          <WaitingScreen sentAt={sentAt ?? new Date()} />
         )}
         {screen === 'approved' && (
           <ApprovedScreen sentAt={sentAt ?? new Date()} approvedAt={approvedAt ?? new Date()} phone={phone} onContinue={() => go('ready')} />
@@ -619,7 +619,7 @@ function Timeline({ steps }: { steps: TStep[] }) {
   )
 }
 
-function WaitingScreen({ sentAt, onBackToLogin }: { sentAt: Date; onBackToLogin: () => void }) {
+function WaitingScreen({ sentAt }: { sentAt: Date }) {
   return (
     <Panel title="Waiting for approval" lead="Your details are with the office. Most accounts are approved within a day.">
       <div className="card" aria-live="polite">
@@ -634,7 +634,6 @@ function WaitingScreen({ sentAt, onBackToLogin }: { sentAt: Date; onBackToLogin:
         ]} />
         <div className="actions" style={{ justifyContent: 'flex-end' }}>
           <a className="btn secondary" href={CHAT_URL} target="_blank" rel="noreferrer">Chat with the office</a>
-          <button className="btn primary" onClick={onBackToLogin}>Back to login</button>
         </div>
       </div>
     </Panel>
