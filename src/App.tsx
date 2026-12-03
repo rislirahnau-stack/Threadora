@@ -147,7 +147,12 @@ export default function App() {
           <OtpScreen
             phone={phone}
             onChange={() => go('mobile')}
-            onVerified={() => { if (resumeTo) { notify('Welcome back. Continue from where you left.'); setResumeTo(null) } go('details') }}
+            onVerified={() => {
+              // Details already sent to the office: logging in again shows the approval, not the setup again
+              if (sentAt) { setApprovedAt((a) => a ?? new Date()); go('approved'); return }
+              if (resumeTo) { notify('Welcome back. Continue from where you left.'); setResumeTo(null) }
+              go('details')
+            }}
             notify={notify}
           />
         )}
