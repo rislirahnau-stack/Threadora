@@ -23,7 +23,6 @@ export const CATEGORIES = [
 // Set by the office (read-only for sales staff)
 export const OFFICE = { role: 'Sales staff', area: 'Kottakkal, Malappuram', approver: 'Rafeeq' }
 
-const DEMO_PHONE = '9847012345'
 const DEMO_WRONG_CODE = '000000'
 const RESEND_SECONDS = 30
 const MAX_TRIES = 3
@@ -44,7 +43,7 @@ function clearDraft() { try { localStorage.removeItem(DRAFT_KEY) } catch { /* st
 
 const fmtPhone = (digits: string) => (digits.length > 5 ? `${digits.slice(0, 5)} ${digits.slice(5)}` : digits)
 const fmtTime = (d: Date) => d.toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit', hour12: true }).toUpperCase()
-const initials = (name: string) => name.trim().split(/\s+/).map((w) => w[0]).slice(0, 2).join('').toUpperCase() || 'AK'
+const initials = (name: string) => name.trim().split(/\s+/).map((w) => w[0]).slice(0, 2).join('').toUpperCase() || '?'
 const firstName = (name: string) => name.trim().split(/\s+/)[0] || 'there'
 
 /* ------------------------------------------------------------------ */
@@ -54,8 +53,8 @@ const firstName = (name: string) => name.trim().split(/\s+/)[0] || 'there'
 export default function App() {
   const draft = useRef(loadDraft()).current
   const [screen, setScreen] = useState<Screen>('splash')
-  const [phone, setPhone] = useState(draft.phone ?? DEMO_PHONE)
-  const [name, setName] = useState(draft.name ?? 'Ahnas K')
+  const [phone, setPhone] = useState(draft.phone ?? '')
+  const [name, setName] = useState(draft.name ?? '')
   const [photo, setPhoto] = useState<string | null>(draft.photo ?? null)
   const [cats, setCats] = useState<string[]>(draft.cats ?? [])
   const [resumeTo, setResumeTo] = useState<Screen | null>(draft.name ? 'details' : null)
@@ -83,7 +82,7 @@ export default function App() {
 
   const restart = () => {
     clearDraft()
-    setPhone(DEMO_PHONE); setName('Ahnas K'); setPhoto(null); setCats([]); setResumeTo(null)
+    setPhone(''); setName(''); setPhoto(null); setCats([]); setResumeTo(null)
     go('splash')
   }
 
@@ -291,7 +290,7 @@ function MobileScreen({ phone, onSent }: { phone: string; onSent: (p: string) =>
             <span className="prefix">+91</span>
             <input
               id="phone" className={`input ${error ? 'error' : ''}`} inputMode="numeric" autoComplete="tel-national"
-              placeholder="10-digit number" autoFocus disabled={busy}
+              placeholder="Enter 10-digit number" autoFocus disabled={busy}
               value={fmtPhone(value)}
               aria-invalid={!!error} aria-describedby="phone-help"
               onChange={(e) => { setValue(e.target.value.replace(/\D/g, '').slice(0, 10)); setError('') }}
@@ -301,7 +300,7 @@ function MobileScreen({ phone, onSent }: { phone: string; onSent: (p: string) =>
             ? <p id="phone-help" className="helper err"><I.Alert size={14} /> {error}</p>
             : <p id="phone-help" className="helper">Use the number the office has saved for you.</p>}
         </div>
-        <Btn type="submit" className="primary block" style={{ marginTop: 18 }} loading={busy} loadingText="Sending code…">
+        <Btn type="submit" className="primary block" style={{ marginTop: 18 }} disabled={value.length < 10} loading={busy} loadingText="Sending code…">
           Send code
         </Btn>
       </form>
@@ -468,7 +467,7 @@ function DetailsScreen(props: {
         <div className="field">
           <label className="label" htmlFor="name">Full name</label>
           <input
-            id="name" className={`input ${error ? 'error' : ''}`} value={name} autoComplete="name"
+            id="name" className={`input ${error ? 'error' : ''}`} value={name} autoComplete="name" placeholder="Enter your full name"
             aria-invalid={!!error} onChange={(e) => { setName(e.target.value); setError('') }}
           />
           {error ? <p className="helper err"><I.Alert size={14} /> {error}</p> : <p className="helper">As it should appear on bills</p>}
