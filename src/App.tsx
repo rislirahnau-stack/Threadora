@@ -1,0 +1,693 @@
+import { useEffect, useRef, useState, type ReactNode } from 'react'
+import * as I from './components/Icons'
+import { BundlesPhone, Card, PhoneSms, Rack, Shop } from './components/Illustrations'
+import { Dashboard } from './Dashboard'
+
+/* ------------------------------------------------------------------ */
+/* Data                                                                */
+/* ------------------------------------------------------------------ */
+
+type Screen =
+  | 'splash' | 'mobile' | 'otp' | 'details' | 'categories'
+  | 'review' | 'waiting' | 'approved' | 'ready' | 'opening' | 'dashboard'
+
+export const CATEGORIES = [
+  { id: 'kurtis', t: 'Kurtis', d: 'Daily and office wear' },
+  { id: 'western', t: 'Western dresses', d: 'Tops, dresses, co-ords' },
+  { id: 'ethnic', t: 'Ethnic wear', d: 'Traditional wear' },
+  { id: 'gowns', t: 'Gowns', d: 'Occasion wear' },
+  { id: 'kids', t: 'Kids wear', d: "Children's clothing" },
+  { id: 'night', t: 'Nightwear', d: 'Nighties' },
+]
+
+// Set by the office (read-only for sales staff)
+export const OFFICE = { role: 'Sales staff', area: 'Kottakkal, Malappuram', approver: 'Rafeeq' }
+
+const DEMO_WRONG_CODE = '000000'
+const RESEND_SECONDS = 30
+const MAX_TRIES = 3
+const DRAFT_KEY = 'threadora.draft'
+const CHAT_URL = 'https://wa.me/?text=' + encodeURIComponent('Hi, I need help logging in to Threadora.')
+
+type Draft = { phone: string; name: string; photo: string | null; cats: string[] }
+
+function loadDraft(): Partial<Draft> {
+  try { return JSON.parse(localStorage.getItem(DRAFT_KEY) || '{}') } catch { return {} }
+}
+function saveDraft(d: Draft) {
+  try { localStorage.setItem(DRAFT_KEY, JSON.stringify(d)) } catch {
+    try { localStorage.setItem(DRAFT_KEY, JSON.stringify({ ...d, photo: null })) } catch { /* storage off */ }
+  }
+}
+function clearDraft() { try { localStorage.removeItem(DRAFT_KEY) } catch { /* storage off */ } }
+
+const fmtPhone = (digits: string) => (digits.length > 5 ? `${digits.slice(0, 5)} ${digits.slice(5)}` : digits)
+const fmtTime = (d: Date) => d.toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit', hour12: true }).toUpperCase()
+const initials = (name: string) => name.trim().split(/\s+/).map((w) => w[0]).slice(0, 2).join('').toUpperCase() || 'AK'
+const firstName = (name: string) => name.trim().split(/\s+/)[0] || 'there'
+
+/* ------------------------------------------------------------------ */
+/* App                                                                 */
+/* ------------------------------------------------------------------ */
+
+export default function App() {
+  const draft = useRef(loadDraft()).current
+  const [screen, setScreen] = useState<Screen>('splash')
+  const [phone, setPhone] = useState(draft.phone ?? '')
+  const [name, setName] = useState(draft.name ?? 'Ahnas K')
+  const [photo, setPhoto] = useState<string | null>(draft.photo ?? null)
+  const [cats, setCats] = useState<string[]>(draft.cats ?? [])
+  const [resumeTo, setResumeTo] = useState<Screen | null>(draft.name ? 'details' : null)
+  const [sentAt, setSentAt] = useState<Date | null>(null)
+  const [approvedAt, setApprovedAt] = useState<Date | null>(null)
+  const [toast, setToast] = useState<string | null>(null)
+
+  const go = (s: Screen) => { setScreen(s); window.scrollTo(0, 0) }
+  const notify = (msg: string) => setToast(msg)
+
+  useEffect(() => {
+    if (!toast) return
+    const t = setTimeout(() => setToast(null), 3200)
+    return () => clearTimeout(t)
+  }, [toast])
+
+  // Auto-advancing screens
+  useEffect(() => {
+    let t: number | undefined
+    if (screen === 'splash') t = window.setTimeout(() => go('mobile'), 1500)
+    if (screen === 'waiting') t = window.setTimeout(() => { setApprovedAt(new Date()); go('approved') }, 3000)
+    if (screen === 'opening') t = window.setTimeout(() => go('dashboard'), 2000)
+    return () => clearTimeout(t)
+  }, [screen])
+
+  const restart = () => {
+    clearDraft()
+    setPhone(''); setName('Ahnas K'); setPhoto(null); setCats([]); setResumeTo(null)
+    go('splash')
+  }
+
+  if (screen === 'splash') {
+    return (
+      <div className="fullscreen" role="status" aria-label="Loading Threadora">
+        <div className="logo xl">Threadora<span className="dot">.</span></div>
+        <p className="tagline">Sell from one connected place</p>
+        <span className="spinner lg" />
+      </div>
+    )
+  }
+
+  if (screen === 'opening') {
+    return (
+      <div className="fullscreen" role="status">
+        <div className="logo xl">Threadora<span className="dot">.</span></div>
+        <h1>Opening your sales desk</h1>
+        <p className="sub">Your stock, orders and payments are loading.</p>
+        <div className="progress"><span /></div>
+        <p className="hint">Checking live stock in the godown…</p>
+      </div>
+    )
+  }
+
+  if (screen === 'dashboard') {
+    return (
+      <>
+        <Dashboard name={name} photo={photo} cats={cats} />
+        <button className="restart" onClick={restart}>↺ Restart onboarding demo</button>
+      </>
+    )
+  }
+
+  const step = { mobile: 1, otp: 1, details: 2, categories: 3, review: 4 }[screen as string] ?? 5
+  const art: Record<string, ReactNode> = {
+    mobile: <Shop />, otp: <PhoneSms />, details: <Card />, categories: <Rack />,
+    review: <BundlesPhone sent />, waiting: <BundlesPhone />, approved: <BundlesPhone />, ready: <Shop />,
+  }
+
+  return (
+    <div className="shell">
+      <aside className="left">
+        <div className="logo">Threadora<span className="dot">.</span></div>
+        <div className="art" key={screen}>{art[screen]}</div>
+        <Stepper current={step} />
+        <div className="foot"><I.Shield size={14} /> Your details stay inside your business.</div>
+      </aside>
+
+      <main className="right">
+        <a className="help-pill" href={CHAT_URL} target="_blank" rel="noreferrer">
+          <I.Help size={14} /> Need help?
+        </a>
+
+        {screen === 'mobile' && (
+          <MobileScreen
+            phone={phone}
+            onSent={(p) => { setPhone(p); go('otp') }}
+          />
+        )}
+        {screen === 'otp' && (
+          <OtpScreen
+            phone={phone}
+            onChange={() => go('mobile')}
+            onVerified={() => { if (resumeTo) { notify('Welcome back. Continue from where you left.'); setResumeTo(null) } go('details') }}
+            notify={notify}
+          />
+        )}
+        {screen === 'details' && (
+          <DetailsScreen
+            name={name} setName={setName} photo={photo} setPhoto={setPhoto} phone={phone}
+            onBack={() => go('otp')}
+            onNext={() => go('categories')}
+            onExit={() => {
+              saveDraft({ phone, name, photo, cats })
+              setResumeTo('details')
+              notify('Saved. Log in with the same number to continue.')
+              go('mobile')
+            }}
+            notify={notify}
+          />
+        )}
+        {screen === 'categories' && (
+          <CategoriesScreen
+            cats={cats} setCats={setCats}
+            onBack={() => go('details')}
+            onNext={() => go('review')}
+            onSkip={() => { setCats([]); go('review') }}
+          />
+        )}
+        {screen === 'review' && (
+          <ReviewScreen
+            name={name} phone={phone} cats={cats}
+            onEditName={() => go('details')}
+            onEditCats={() => go('categories')}
+            onBack={() => go('categories')}
+            onSent={() => { saveDraft({ phone, name, photo, cats }); setSentAt(new Date()); go('waiting') }}
+          />
+        )}
+        {screen === 'waiting' && (
+          <WaitingScreen sentAt={sentAt ?? new Date()} onBackToLogin={() => go('mobile')} />
+        )}
+        {screen === 'approved' && (
+          <ApprovedScreen sentAt={sentAt ?? new Date()} approvedAt={approvedAt ?? new Date()} phone={phone} onContinue={() => go('ready')} />
+        )}
+        {screen === 'ready' && (
+          <ReadyScreen
+            name={name} photo={photo} cats={cats} approvedAt={approvedAt ?? new Date()}
+            onGo={() => { clearDraft(); go('opening') }}
+          />
+        )}
+      </main>
+
+      {toast && <div className="toast" role="status">{toast}</div>}
+    </div>
+  )
+}
+
+/* ------------------------------------------------------------------ */
+/* Shared bits                                                         */
+/* ------------------------------------------------------------------ */
+
+const STEPS = [
+  { t: 'Verify mobile', d: 'SMS code to your number' },
+  { t: 'Your details', d: 'Name and photo' },
+  { t: 'Categories', d: 'What you sell' },
+  { t: 'Review & submit', d: 'Send to the office' },
+]
+
+function Stepper({ current }: { current: number }) {
+  return (
+    <ol className="stepper" aria-label="Setup progress">
+      {STEPS.map((s, i) => {
+        const n = i + 1
+        const state = n < current ? 'done' : n === current ? 'current' : 'upcoming'
+        return (
+          <li key={s.t} className={state} aria-current={state === 'current' ? 'step' : undefined}>
+            <span className="num">{state === 'done' ? <I.Check size={13} strokeWidth={2.5} /> : n}</span>
+            <div>
+              <div className="t">{s.t}</div>
+              <div className="d">{s.d}</div>
+            </div>
+          </li>
+        )
+      })}
+    </ol>
+  )
+}
+
+function Panel({ title, lead, children, extra }: { title: string; lead?: ReactNode; children: ReactNode; extra?: ReactNode }) {
+  return (
+    <section className="panel">
+      {extra}
+      <h1>{title}</h1>
+      {lead && <p className="lead">{lead}</p>}
+      {children}
+    </section>
+  )
+}
+
+function Btn({ loading, loadingText, children, className = 'primary', ...rest }:
+  React.ButtonHTMLAttributes<HTMLButtonElement> & { loading?: boolean; loadingText?: string }) {
+  return (
+    <button className={`btn ${className} ${loading ? 'loading' : ''}`} disabled={loading || rest.disabled} aria-busy={loading} {...rest}>
+      {loading ? (<><span className="spinner" /> {loadingText}</>) : children}
+    </button>
+  )
+}
+
+/** Runs `fn` after a fake network delay and exposes the busy flag. */
+function useFakeRequest(ms = 1500) {
+  const [busy, setBusy] = useState(false)
+  const timer = useRef<number>()
+  useEffect(() => () => clearTimeout(timer.current), [])
+  const run = (fn: () => void) => {
+    setBusy(true)
+    timer.current = window.setTimeout(() => { setBusy(false); fn() }, ms)
+  }
+  return [busy, run] as const
+}
+
+/* ------------------------------------------------------------------ */
+/* OB-01 Mobile number                                                 */
+/* ------------------------------------------------------------------ */
+
+function MobileScreen({ phone, onSent }: { phone: string; onSent: (p: string) => void }) {
+  const [value, setValue] = useState(phone)
+  const [error, setError] = useState('')
+  const [busy, run] = useFakeRequest()
+
+  const submit = (e: React.FormEvent) => {
+    e.preventDefault()
+    if (!/^[6-9]\d{9}$/.test(value)) {
+      setError(value.length < 10 ? 'Enter your 10-digit mobile number.' : 'This doesn’t look like an Indian mobile number. Check and try again.')
+      return
+    }
+    run(() => onSent(value))
+  }
+
+  return (
+    <Panel title="Enter your mobile number" lead="We'll send a 6-digit code by SMS to check it's you.">
+      <form className="card" onSubmit={submit} noValidate>
+        <div className="field">
+          <label className="label" htmlFor="phone">Mobile number</label>
+          <div className="phone-row">
+            <span className="prefix">+91</span>
+            <input
+              id="phone" className={`input ${error ? 'error' : ''}`} inputMode="numeric" autoComplete="tel-national"
+              placeholder="98470 12345" autoFocus disabled={busy}
+              value={fmtPhone(value)}
+              aria-invalid={!!error} aria-describedby="phone-help"
+              onChange={(e) => { setValue(e.target.value.replace(/\D/g, '').slice(0, 10)); setError('') }}
+            />
+          </div>
+          {error
+            ? <p id="phone-help" className="helper err"><I.Alert size={14} /> {error}</p>
+            : <p id="phone-help" className="helper">Use the number the office has saved for you.</p>}
+        </div>
+        <Btn type="submit" className="primary block" style={{ marginTop: 18 }} loading={busy} loadingText="Sending code…">
+          Send code
+        </Btn>
+      </form>
+      <p className="below">
+        Can't log in?
+        <a className="link" href={CHAT_URL} target="_blank" rel="noreferrer"><I.Chat size={14} /> Chat with the office</a>
+      </p>
+    </Panel>
+  )
+}
+
+/* ------------------------------------------------------------------ */
+/* OB-02 Verify code                                                   */
+/* ------------------------------------------------------------------ */
+
+function OtpScreen({ phone, onChange, onVerified, notify }:
+  { phone: string; onChange: () => void; onVerified: () => void; notify: (m: string) => void }) {
+  const [digits, setDigits] = useState<string[]>(Array(6).fill(''))
+  const [seconds, setSeconds] = useState(RESEND_SECONDS)
+  const [tries, setTries] = useState(MAX_TRIES)
+  const [error, setError] = useState('')
+  const [busy, run] = useFakeRequest()
+  const refs = useRef<(HTMLInputElement | null)[]>([])
+  const code = digits.join('')
+  const locked = tries === 0
+
+  const [focusTick, setFocusTick] = useState(0)
+  // Focus the first box on mount and after a wrong code (once the inputs are enabled again)
+  useEffect(() => { if (!busy) refs.current[0]?.focus() }, [focusTick, busy])
+  useEffect(() => {
+    if (seconds <= 0) return
+    const t = setTimeout(() => setSeconds((s) => s - 1), 1000)
+    return () => clearTimeout(t)
+  }, [seconds])
+
+  const setAt = (i: number, v: string) => {
+    const chars = v.replace(/\D/g, '')
+    if (!chars) { setDigits((d) => d.map((x, j) => (j === i ? '' : x))); return }
+    setDigits((d) => {
+      const next = [...d]
+      for (let k = 0; k < chars.length && i + k < 6; k++) next[i + k] = chars[k]
+      return next
+    })
+    setError('')
+    refs.current[Math.min(i + chars.length, 5)]?.focus()
+  }
+
+  const onKey = (i: number, e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === 'Backspace' && !digits[i] && i > 0) refs.current[i - 1]?.focus()
+    if (e.key === 'ArrowLeft' && i > 0) refs.current[i - 1]?.focus()
+    if (e.key === 'ArrowRight' && i < 5) refs.current[i + 1]?.focus()
+  }
+
+  const verify = (e?: React.FormEvent) => {
+    e?.preventDefault()
+    if (code.length < 6 || locked) return
+    run(() => {
+      if (code === DEMO_WRONG_CODE) {
+        const left = tries - 1
+        setTries(left)
+        setError(left > 0
+          ? `That code is wrong. Check the SMS and try again. ${left} ${left === 1 ? 'try' : 'tries'} left.`
+          : 'Too many wrong tries. Get a new code to try again.')
+        setDigits(Array(6).fill(''))
+        setFocusTick((n) => n + 1)
+      } else onVerified()
+    })
+  }
+
+  const resend = () => {
+    setSeconds(RESEND_SECONDS); setTries(MAX_TRIES); setError(''); setDigits(Array(6).fill(''))
+    refs.current[0]?.focus()
+    notify(`New code sent to +91 ${fmtPhone(phone)}`)
+  }
+
+  return (
+    <Panel
+      title="Enter the 6-digit code"
+      lead={
+        <span className="sent-to" style={{ flexDirection: 'column', alignItems: 'flex-start', gap: 6 }}>
+          <span>Sent by SMS to +91 {fmtPhone(phone)}.</span>
+          <button type="button" className="link" onClick={onChange}><I.Edit size={13} /> Change number</button>
+        </span>
+      }
+    >
+      <form className="card" onSubmit={verify}>
+        <div className="field">
+          <label className="label" id="otp-label">6-digit code</label>
+          <div className={`otp ${error ? 'error' : ''}`} role="group" aria-labelledby="otp-label">
+            {digits.map((d, i) => (
+              <input
+                key={i} ref={(el) => { refs.current[i] = el }}
+                value={d} inputMode="numeric" autoComplete={i === 0 ? 'one-time-code' : 'off'}
+                aria-label={`Digit ${i + 1}`} disabled={busy || locked} maxLength={6}
+                onChange={(e) => setAt(i, e.target.value)}
+                onKeyDown={(e) => onKey(i, e)}
+                onFocus={(e) => e.target.select()}
+              />
+            ))}
+          </div>
+          {error && <p className="helper err" role="alert"><I.Alert size={14} /> {error}</p>}
+          <div className="otp-meta">
+            {seconds > 0
+              ? <span className="sent-to"><I.Hourglass size={13} /> Resend code in 0:{String(seconds).padStart(2, '0')}</span>
+              : <button type="button" className="link" onClick={resend}>Resend code</button>}
+            <span>Demo: any code works · 000000 = wrong</span>
+          </div>
+        </div>
+        <div className="actions">
+          <button type="button" className="btn ghost" onClick={onChange} disabled={busy}>Back</button>
+          <span className="spacer" />
+          <Btn type="submit" disabled={code.length < 6 || locked} loading={busy} loadingText="Verifying…">Verify</Btn>
+        </div>
+      </form>
+    </Panel>
+  )
+}
+
+/* ------------------------------------------------------------------ */
+/* OB-03 Your details                                                  */
+/* ------------------------------------------------------------------ */
+
+function DetailsScreen(props: {
+  name: string; setName: (s: string) => void; photo: string | null; setPhoto: (s: string | null) => void
+  phone: string; onBack: () => void; onNext: () => void; onExit: () => void; notify: (m: string) => void
+}) {
+  const { name, setName, photo, setPhoto, phone, onBack, onNext, onExit, notify } = props
+  const [error, setError] = useState('')
+  const [askExit, setAskExit] = useState(false)
+  const fileRef = useRef<HTMLInputElement>(null)
+
+  const pick = (f?: File) => {
+    if (!f) return
+    if (!f.type.startsWith('image/')) return notify('Choose a photo (JPG or PNG).')
+    if (f.size > 5 * 1024 * 1024) return notify('That photo is too big. Pick one under 5 MB.')
+    const r = new FileReader()
+    r.onload = () => setPhoto(r.result as string)
+    r.readAsDataURL(f)
+  }
+
+  const next = (e: React.FormEvent) => {
+    e.preventDefault()
+    if (name.trim().length < 2) { setError('Enter your full name.'); return }
+    onNext()
+  }
+
+  return (
+    <Panel title="Confirm your details" lead="The office has already added your role and area. Check your name and add a photo if you like.">
+      <form className="card" onSubmit={next} noValidate>
+        <div className="photo-row">
+          <div className="avatar">{photo ? <img src={photo} alt="Your profile photo" /> : <I.User size={20} />}</div>
+          <div className="grow">
+            <div className="t">Profile photo</div>
+            <div className="d">Optional · helps shops recognise you</div>
+          </div>
+          {photo && <button type="button" className="btn ghost sm" onClick={() => setPhoto(null)}>Remove</button>}
+          <button type="button" className="btn secondary sm" onClick={() => fileRef.current?.click()}>
+            {photo ? 'Change' : 'Upload'}
+          </button>
+          <input ref={fileRef} type="file" accept="image/*" hidden onChange={(e) => { pick(e.target.files?.[0]); e.target.value = '' }} />
+        </div>
+        <hr className="divider" />
+
+        <div className="field">
+          <label className="label" htmlFor="name">Full name</label>
+          <input
+            id="name" className={`input ${error ? 'error' : ''}`} value={name} autoComplete="name"
+            aria-invalid={!!error} onChange={(e) => { setName(e.target.value); setError('') }}
+          />
+          {error ? <p className="helper err"><I.Alert size={14} /> {error}</p> : <p className="helper">As it should appear on bills</p>}
+        </div>
+
+        <div className="field">
+          <span className="label">Mobile number</span>
+          <div className="locked">
+            <span>+91 {fmtPhone(phone)}</span>
+            <span className="verified"><I.Check size={13} /> Verified</span>
+          </div>
+        </div>
+
+        <div className="grid-2">
+          <div className="field">
+            <span className="label">Role</span>
+            <div className="locked"><span>{OFFICE.role}</span><I.Lock size={14} /></div>
+          </div>
+          <div className="field">
+            <span className="label">Area</span>
+            <div className="locked"><span>{OFFICE.area}</span><I.Lock size={14} /></div>
+          </div>
+        </div>
+        <p className="note"><I.Info size={14} /> Role and area are set by the office. Ask them if something is wrong.</p>
+
+        <div className="actions">
+          <button type="button" className="btn ghost" onClick={onBack}>Back</button>
+          <span className="spacer" />
+          <button type="button" className="btn ghost" onClick={() => setAskExit(true)}>Save &amp; exit</button>
+          <button type="submit" className="btn primary">Next</button>
+        </div>
+      </form>
+
+      {askExit && (
+        <div className="scrim" onClick={() => setAskExit(false)}>
+          <div className="dialog" role="dialog" aria-modal="true" aria-labelledby="exit-title" onClick={(e) => e.stopPropagation()}>
+            <h2 id="exit-title">Leave setup for now?</h2>
+            <p>Your details are saved as a draft. Next time you log in, you'll continue from here.</p>
+            <div className="actions">
+              <button className="btn ghost" onClick={() => setAskExit(false)} autoFocus>Stay</button>
+              <button className="btn primary" onClick={onExit}>Save &amp; exit</button>
+            </div>
+          </div>
+        </div>
+      )}
+    </Panel>
+  )
+}
+
+/* ------------------------------------------------------------------ */
+/* OB-04 Categories                                                    */
+/* ------------------------------------------------------------------ */
+
+function CategoriesScreen({ cats, setCats, onBack, onNext, onSkip }:
+  { cats: string[]; setCats: (c: string[]) => void; onBack: () => void; onNext: () => void; onSkip: () => void }) {
+  const toggle = (id: string) => setCats(cats.includes(id) ? cats.filter((c) => c !== id) : [...cats, id])
+  return (
+    <Panel title="What do you sell?" lead="Pick the categories you handle. Your dashboard will show these first. You can change this later.">
+      <div className="card">
+        <div className="card-head">
+          <span className="label">Product categories</span>
+          {cats.length > 0 && <span className="pill success">{cats.length} selected</span>}
+        </div>
+        <div className="cats" role="group" aria-label="Product categories">
+          {CATEGORIES.map((c) => {
+            const on = cats.includes(c.id)
+            return (
+              <button key={c.id} type="button" className={`cat ${on ? 'on' : ''}`} aria-pressed={on} onClick={() => toggle(c.id)}>
+                <span className="check">{on && <I.Check size={12} strokeWidth={3} />}</span>
+                <span><span className="t">{c.t}</span><br /><span className="d">{c.d}</span></span>
+              </button>
+            )
+          })}
+        </div>
+        <div className="actions">
+          <button type="button" className="btn ghost" onClick={onBack}>Back</button>
+          <span className="spacer" />
+          <button type="button" className="btn ghost" onClick={onSkip}>Skip for now</button>
+          <button type="button" className="btn primary" disabled={cats.length === 0} onClick={onNext}>Next</button>
+        </div>
+      </div>
+    </Panel>
+  )
+}
+
+/* ------------------------------------------------------------------ */
+/* OB-05 Review                                                        */
+/* ------------------------------------------------------------------ */
+
+const catNames = (ids: string[]) => CATEGORIES.filter((c) => ids.includes(c.id)).map((c) => c.t).join(', ')
+
+function ReviewScreen({ name, phone, cats, onEditName, onEditCats, onBack, onSent }: {
+  name: string; phone: string; cats: string[]
+  onEditName: () => void; onEditCats: () => void; onBack: () => void; onSent: () => void
+}) {
+  const [busy, run] = useFakeRequest()
+  const edit = (fn: () => void) => <button className="link" onClick={fn} disabled={busy}><I.Edit size={13} /> Edit</button>
+  const lock = <span className="lock" aria-label="Set by the office"><I.Lock size={14} /></span>
+
+  return (
+    <Panel title="Review and submit" lead="Check your details before you send them. The office uses them to set up your account.">
+      <div className="card">
+        <div className="rows">
+          <div className="row"><span className="k">Name</span><span className="v">{name.trim()}</span>{edit(onEditName)}</div>
+          <div className="row"><span className="k">Mobile</span><span className="v">+91 {fmtPhone(phone)}</span><span className="verified"><I.Check size={13} /> Verified</span></div>
+          <div className="row"><span className="k">Role</span><span className="v">{OFFICE.role}</span>{lock}</div>
+          <div className="row"><span className="k">Area</span><span className="v">{OFFICE.area}</span>{lock}</div>
+          <div className="row" style={{ borderBottom: 0 }}>
+            <span className="k">Categories</span>
+            <span className="v" style={cats.length ? undefined : { color: 'var(--text-3)', fontWeight: 500 }}>{cats.length ? catNames(cats) : 'Not added yet'}</span>
+            {edit(onEditCats)}
+          </div>
+        </div>
+        <p className="note info">
+          <I.Info size={15} />
+          {busy ? 'Sending your details to the office. This takes a few seconds.' : "The office approves new accounts. You'll get an SMS when yours is ready."}
+        </p>
+        <div className="actions">
+          <button className="btn ghost" onClick={onBack} disabled={busy}>Back</button>
+          <span className="spacer" />
+          <Btn onClick={() => run(onSent)} loading={busy} loadingText="Sending…">Send to office</Btn>
+        </div>
+      </div>
+      <p className="below ok"><I.Check size={14} /> Saved as a draft. If the network drops, nothing is lost.</p>
+    </Panel>
+  )
+}
+
+/* ------------------------------------------------------------------ */
+/* OB-06 Waiting / OB-06a Approved                                     */
+/* ------------------------------------------------------------------ */
+
+type TStep = { state: 'done' | 'current' | 'upcoming'; icon: ReactNode; t: string; d: string }
+
+function Timeline({ steps }: { steps: TStep[] }) {
+  return (
+    <ol className="timeline">
+      {steps.map((s) => (
+        <li key={s.t} className={s.state}>
+          <span className="dot">{s.icon}</span>
+          <div><div className="t">{s.t}</div><div className="d">{s.d}</div></div>
+        </li>
+      ))}
+    </ol>
+  )
+}
+
+function WaitingScreen({ sentAt, onBackToLogin }: { sentAt: Date; onBackToLogin: () => void }) {
+  return (
+    <Panel title="Waiting for approval" lead="Your details are with the office. Most accounts are approved within a day.">
+      <div className="card" aria-live="polite">
+        <div className="status-head">
+          <span className="pill warning"><span className="bullet" /> Pending approval</span>
+          <span>Sent today, {fmtTime(sentAt)}</span>
+        </div>
+        <Timeline steps={[
+          { state: 'done', icon: <I.Check size={12} strokeWidth={2.5} />, t: 'Details sent to the office', d: `Today, ${fmtTime(sentAt)}` },
+          { state: 'current', icon: <I.Hourglass size={11} strokeWidth={2.4} />, t: 'Office checks your details', d: 'Usually within a day' },
+          { state: 'upcoming', icon: <I.Message size={11} />, t: 'You get an SMS', d: 'Then log in with the same number' },
+        ]} />
+        <div className="actions" style={{ justifyContent: 'flex-end' }}>
+          <a className="btn secondary" href={CHAT_URL} target="_blank" rel="noreferrer">Chat with the office</a>
+          <button className="btn primary" onClick={onBackToLogin}>Back to login</button>
+        </div>
+      </div>
+    </Panel>
+  )
+}
+
+function ApprovedScreen({ sentAt, approvedAt, phone, onContinue }: { sentAt: Date; approvedAt: Date; phone: string; onContinue: () => void }) {
+  return (
+    <Panel title="You're approved" lead="The office approved your account. We've also sent you an SMS.">
+      <div className="card">
+        <div className="status-head">
+          <span className="pill success"><span className="bullet" /> Approved</span>
+          <span>Today, {fmtTime(approvedAt)}</span>
+        </div>
+        <Timeline steps={[
+          { state: 'done', icon: <I.Check size={12} strokeWidth={2.5} />, t: 'Details sent to the office', d: `Today, ${fmtTime(sentAt)}` },
+          { state: 'done', icon: <I.Check size={12} strokeWidth={2.5} />, t: 'Office approved your account', d: `${OFFICE.approver} · Today, ${fmtTime(approvedAt)}` },
+          { state: 'done', icon: <I.Check size={12} strokeWidth={2.5} />, t: 'SMS sent to you', d: `+91 ${fmtPhone(phone)}` },
+        ]} />
+        <div className="actions">
+          <button className="btn primary block" onClick={onContinue} autoFocus>Continue</button>
+        </div>
+      </div>
+    </Panel>
+  )
+}
+
+/* ------------------------------------------------------------------ */
+/* OB-07 Account ready                                                 */
+/* ------------------------------------------------------------------ */
+
+function ReadyScreen({ name, photo, cats, approvedAt, onGo }:
+  { name: string; photo: string | null; cats: string[]; approvedAt: Date; onGo: () => void }) {
+  return (
+    <Panel title="Your account is ready" lead={`Welcome to Threadora, ${firstName(name)}. You're all set to start selling.`}>
+      <div className="card">
+        <div className="status-head" style={{ borderBottom: 0, paddingBottom: 0, marginBottom: 0 }}>
+          <span className="pill success"><span className="bullet" /> Approved</span>
+          <span>Today, {fmtTime(approvedAt)}</span>
+        </div>
+        <div className="profile">
+          <div className="avatar solid">{photo ? <img src={photo} alt="" /> : initials(name)}</div>
+          <div>
+            <div className="t">{name.trim()}</div>
+            <div className="d">{OFFICE.role} · {OFFICE.area}</div>
+            {cats.length > 0 && <div className="d">{catNames(cats)}</div>}
+          </div>
+        </div>
+        <p className="can-label">You can now</p>
+        <ul className="can">
+          {['Check live stock by size and colour', 'Share the catalogue and prices in one tap', 'Create orders and track payments'].map((t) => (
+            <li key={t}><span className="tick"><I.Check size={11} strokeWidth={2.5} /></span>{t}</li>
+          ))}
+        </ul>
+        <button className="btn primary block" onClick={onGo} autoFocus>Go to dashboard</button>
+      </div>
+    </Panel>
+  )
+}
