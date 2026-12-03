@@ -23,6 +23,7 @@ export const CATEGORIES = [
 // Set by the office (read-only for sales staff)
 export const OFFICE = { role: 'Sales staff', area: 'Kottakkal, Malappuram', approver: 'Rafeeq' }
 
+const DEMO_PHONE = '9847012345'
 const DEMO_WRONG_CODE = '000000'
 const RESEND_SECONDS = 30
 const MAX_TRIES = 3
@@ -53,7 +54,7 @@ const firstName = (name: string) => name.trim().split(/\s+/)[0] || 'there'
 export default function App() {
   const draft = useRef(loadDraft()).current
   const [screen, setScreen] = useState<Screen>('splash')
-  const [phone, setPhone] = useState(draft.phone ?? '')
+  const [phone, setPhone] = useState(draft.phone ?? DEMO_PHONE)
   const [name, setName] = useState(draft.name ?? 'Ahnas K')
   const [photo, setPhoto] = useState<string | null>(draft.photo ?? null)
   const [cats, setCats] = useState<string[]>(draft.cats ?? [])
@@ -82,7 +83,7 @@ export default function App() {
 
   const restart = () => {
     clearDraft()
-    setPhone(''); setName('Ahnas K'); setPhoto(null); setCats([]); setResumeTo(null)
+    setPhone(DEMO_PHONE); setName('Ahnas K'); setPhoto(null); setCats([]); setResumeTo(null)
     go('splash')
   }
 
@@ -290,7 +291,7 @@ function MobileScreen({ phone, onSent }: { phone: string; onSent: (p: string) =>
             <span className="prefix">+91</span>
             <input
               id="phone" className={`input ${error ? 'error' : ''}`} inputMode="numeric" autoComplete="tel-national"
-              placeholder="98470 12345" autoFocus disabled={busy}
+              placeholder="10-digit number" autoFocus disabled={busy}
               value={fmtPhone(value)}
               aria-invalid={!!error} aria-describedby="phone-help"
               onChange={(e) => { setValue(e.target.value.replace(/\D/g, '').slice(0, 10)); setError('') }}

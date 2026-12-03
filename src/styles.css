@@ -87,8 +87,8 @@ a { color: var(--text-brand); }
   display: flex; flex-direction: column; padding: 36px 36px 28px;
   position: sticky; top: 0; height: 100vh;
 }
-.left .art { flex: 1; display: flex; align-items: flex-end; justify-content: center; padding-bottom: 36px; min-height: 160px; }
-.left .art svg { width: 100%; max-width: 220px; height: auto; animation: fadeUp 0.35s ease; }
+.left .art { flex: 1; display: flex; align-items: center; justify-content: center; padding: 24px 0 32px; min-height: 200px; }
+.left .art svg { width: 100%; max-width: 320px; height: auto; animation: fadeUp 0.35s ease; }
 .left .foot { display: flex; align-items: center; gap: 8px; color: var(--text-3); font-size: 12px; margin-top: auto; padding-top: 32px; }
 
 .stepper { list-style: none; margin: 0; padding: 0; }
@@ -139,6 +139,7 @@ a { color: var(--text-brand); }
   height: 44px; border: 1px solid var(--border); border-radius: 8px; background: var(--white);
   padding: 0 12px; outline: none; width: 100%; transition: border-color 0.15s, box-shadow 0.15s;
 }
+.input::placeholder { color: #a3aab5; }
 .input:focus { border-color: var(--brand); box-shadow: 0 0 0 3px rgba(31, 122, 77, 0.12); }
 .input.error { border-color: var(--danger); }
 .input.error:focus { box-shadow: 0 0 0 3px rgba(200, 50, 43, 0.12); }
