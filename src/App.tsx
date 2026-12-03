@@ -9,7 +9,7 @@ import { Dashboard } from './Dashboard'
 
 type Screen =
   | 'splash' | 'mobile' | 'otp' | 'details' | 'categories'
-  | 'review' | 'waiting' | 'approved' | 'ready' | 'opening' | 'dashboard'
+  | 'review' | 'approved' | 'ready' | 'opening' | 'dashboard'
 
 export const CATEGORIES = [
   { id: 'kurtis', t: 'Kurtis', d: 'Daily and office wear' },
@@ -75,7 +75,6 @@ export default function App() {
   useEffect(() => {
     let t: number | undefined
     if (screen === 'splash') t = window.setTimeout(() => go('mobile'), 1500)
-    if (screen === 'waiting') t = window.setTimeout(() => { setApprovedAt(new Date()); go('approved') }, 3000)
     if (screen === 'opening') t = window.setTimeout(() => go('dashboard'), 2000)
     return () => clearTimeout(t)
   }, [screen])
@@ -120,7 +119,7 @@ export default function App() {
   const step = ({ mobile: 1, otp: 1, details: 2, categories: 3, review: 4 } as Record<string, number>)[screen] ?? 5
   const art: Record<string, ReactNode> = {
     mobile: <Shop />, otp: <PhoneSms />, details: <Card />, categories: <Rack />,
-    review: <BundlesPhone sent />, waiting: <BundlesPhone />, approved: <BundlesPhone />, ready: <Shop />,
+    review: <BundlesPhone sent />, approved: <BundlesPhone />, ready: <Shop />,
   }
 
   return (
@@ -184,11 +183,8 @@ export default function App() {
             onEditName={() => go('details')}
             onEditCats={() => go('categories')}
             onBack={() => go('categories')}
-            onSent={() => { saveDraft({ phone, name, photo, cats }); setSentAt(new Date()); go('waiting') }}
+            onSent={() => { saveDraft({ phone, name, photo, cats }); const now = new Date(); setSentAt(now); setApprovedAt(now); go('approved') }}
           />
-        )}
-        {screen === 'waiting' && (
-          <WaitingScreen sentAt={sentAt ?? new Date()} />
         )}
         {screen === 'approved' && (
           <ApprovedScreen sentAt={sentAt ?? new Date()} approvedAt={approvedAt ?? new Date()} phone={phone} onContinue={() => go('ready')} />
@@ -601,7 +597,7 @@ function ReviewScreen({ name, phone, cats, onEditName, onEditCats, onBack, onSen
 }
 
 /* ------------------------------------------------------------------ */
-/* OB-06 Waiting / OB-06a Approved                                     */
+/* OB-06 Approved                                                        */
 /* ------------------------------------------------------------------ */
 
 type TStep = { state: 'done' | 'current' | 'upcoming'; icon: ReactNode; t: string; d: string }
@@ -616,27 +612,6 @@ function Timeline({ steps }: { steps: TStep[] }) {
         </li>
       ))}
     </ol>
-  )
-}
-
-function WaitingScreen({ sentAt }: { sentAt: Date }) {
-  return (
-    <Panel title="Waiting for approval" lead="Your details are with the office. Most accounts are approved within a day.">
-      <div className="card" aria-live="polite">
-        <div className="status-head">
-          <span className="pill warning"><span className="bullet" /> Pending approval</span>
-          <span>Sent today, {fmtTime(sentAt)}</span>
-        </div>
-        <Timeline steps={[
-          { state: 'done', icon: <I.Check size={12} strokeWidth={2.5} />, t: 'Details sent to the office', d: `Today, ${fmtTime(sentAt)}` },
-          { state: 'current', icon: <I.Hourglass size={11} strokeWidth={2.4} />, t: 'Office checks your details', d: 'Usually within a day' },
-          { state: 'upcoming', icon: <I.Message size={11} />, t: 'You get an SMS', d: 'Then log in with the same number' },
-        ]} />
-        <div className="actions" style={{ justifyContent: 'flex-end' }}>
-          <a className="btn secondary" href={CHAT_URL} target="_blank" rel="noreferrer">Chat with the office</a>
-        </div>
-      </div>
-    </Panel>
   )
 }
 
