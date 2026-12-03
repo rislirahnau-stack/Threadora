@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react'
 import * as I from './components/Icons'
 import { BundlesPhone, Card, PhoneSms, Rack, Shop } from './components/Illustrations'
 import { Dashboard } from './Dashboard'
+import './loading.css'
 
 /* ------------------------------------------------------------------ */
 /* Data                                                                */
@@ -75,7 +76,6 @@ export default function App() {
   useEffect(() => {
     let t: number | undefined
     if (screen === 'splash') t = window.setTimeout(() => go('mobile'), 1500)
-    if (screen === 'opening') t = window.setTimeout(() => go('dashboard'), 2000)
     return () => clearTimeout(t)
   }, [screen])
 
@@ -87,24 +87,16 @@ export default function App() {
 
   if (screen === 'splash') {
     return (
-      <div className="fullscreen" role="status" aria-label="Loading Threadora">
+      <div className="fullscreen splash" role="status" aria-label="Loading Threadora">
         <div className="logo xl">Threadora<span className="dot">.</span></div>
         <p className="tagline">Sell from one connected place</p>
-        <span className="spinner lg" />
+        <span className="thread" aria-hidden="true" />
       </div>
     )
   }
 
   if (screen === 'opening') {
-    return (
-      <div className="fullscreen" role="status">
-        <div className="logo xl">Threadora<span className="dot">.</span></div>
-        <h1>Opening your sales desk</h1>
-        <p className="sub">Your stock, orders and payments are loading.</p>
-        <div className="progress"><span /></div>
-        <p className="hint">Checking live stock in the godown…</p>
-      </div>
-    )
+    return <OpeningScreen name={name} cats={cats} onDone={() => go('dashboard')} />
   }
 
   if (screen === 'dashboard') {
@@ -599,6 +591,53 @@ function ReviewScreen({ name, phone, cats, onEditName, onEditCats, onBack, onSen
 /* ------------------------------------------------------------------ */
 /* OB-06 Approved                                                        */
 /* ------------------------------------------------------------------ */
+
+/* ------------------------------------------------------------------ */
+/* Opening your sales desk                                             */
+/* ------------------------------------------------------------------ */
+
+function OpeningScreen({ name, cats, onDone }: { name: string; cats: string[]; onDone: () => void }) {
+  const items = [
+    { t: 'Live stock', d: cats.length ? catNames(cats) : 'All categories' },
+    { t: "Today's orders", d: 'Synced with the office' },
+    { t: 'Payments', d: 'Up to date' },
+  ]
+  const [done, setDone] = useState(0)
+  const doneRef = useRef(onDone)
+  doneRef.current = onDone
+
+  useEffect(() => {
+    if (done < items.length) {
+      const t = setTimeout(() => setDone((n) => n + 1), 600)
+      return () => clearTimeout(t)
+    }
+    const t = setTimeout(() => doneRef.current(), 500)
+    return () => clearTimeout(t)
+  }, [done, items.length])
+
+  return (
+    <div className="fullscreen opening" role="status" aria-live="polite">
+      <div className="logo">Threadora<span className="dot">.</span></div>
+      <div className="open-card">
+        <h1>Opening your sales desk, {firstName(name)}</h1>
+        <p className="sub">Getting everything ready for you.</p>
+        <ul className="load-list">
+          {items.map((it, i) => {
+            const state = i < done ? 'done' : i === done ? 'current' : 'upcoming'
+            return (
+              <li key={it.t} className={state}>
+                <span className="ic">
+                  {state === 'done' ? <I.Check size={13} strokeWidth={3} /> : state === 'current' ? <span className="spinner" /> : null}
+                </span>
+                <div><div className="t">{it.t}</div><div className="d">{it.d}</div></div>
+              </li>
+            )
+          })}
+        </ul>
+      </div>
+    </div>
+  )
+}
 
 type TStep = { state: 'done' | 'current' | 'upcoming'; icon: ReactNode; t: string; d: string }
 
