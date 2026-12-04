@@ -27,3 +27,6 @@
   .task-body { padding: 16px; }
   .task { padding: 12px; gap: 12px; }
 }
+
+/* Same height for every onboarding illustration */
+.shell .left .art svg { width: auto; height: 190px; max-width: 100%; }

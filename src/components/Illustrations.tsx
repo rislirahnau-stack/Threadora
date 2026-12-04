@@ -1,4 +1,4 @@
-/* Flat illustrations recreated from the Figma onboarding (same 220×140 frame each). */
+/* Flat illustrations recreated from the Figma onboarding. Each viewBox is cropped to its drawing so all render at the same height. */
 const G = '#1F7A4D'
 const D = '#14402F'
 const O = '#DE8A19'
@@ -9,7 +9,7 @@ const F = '#D8E3DC'
 
 export function Shop() {
   return (
-    <svg viewBox="0 0 220 140" role="img" aria-label="Wholesale shop">
+    <svg viewBox="34 12 154 121" role="img" aria-label="Wholesale shop">
       <ellipse cx="110" cy="128" rx="74" ry="3" fill={F} />
       <rect x="92" y="14" width="38" height="9" rx="4.5" fill={O} />
       <rect x="54" y="52" width="112" height="74" fill="#EEF1EF" />
@@ -30,7 +30,7 @@ export function Shop() {
 
 export function Card() {
   return (
-    <svg viewBox="0 0 220 140" role="img" aria-label="Staff ID card">
+    <svg viewBox="52 8 116 126" role="img" aria-label="Staff ID card">
       <rect x="54" y="128" width="112" height="4" rx="2" fill={F} />
       <rect x="80" y="10" width="60" height="94" rx="6" fill="#fff" stroke={D} strokeWidth="3" />
       <circle cx="110" cy="21" r="4" fill="none" stroke={D} strokeWidth="2" />
@@ -44,7 +44,7 @@ export function Card() {
 
 export function Rack() {
   return (
-    <svg viewBox="0 0 220 140" role="img" aria-label="Clothing rack">
+    <svg viewBox="46 4 128 130" role="img" aria-label="Clothing rack">
       <rect x="48" y="128" width="124" height="4" rx="2" fill={F} />
       <rect x="92" y="6" width="38" height="9" rx="4.5" fill={O} />
       <rect x="50" y="20" width="120" height="5" rx="2.5" fill={D} />
@@ -62,7 +62,7 @@ export function Rack() {
 
 export function BundlesPhone({ sent = false }: { sent?: boolean }) {
   return (
-    <svg viewBox="0 0 220 140" role="img" aria-label="Stock bundles and phone">
+    <svg viewBox={sent ? '18 18 180 114' : '36 13 148 116'} role="img" aria-label="Stock bundles and phone">
       {sent && <ellipse cx="108" cy="126" rx="88" ry="4" fill={F} />}
       <rect x="54" y="40" width="58" height="14" rx="2" fill={Y} />
       <rect x="50" y="56" width="66" height="16" rx="2" fill={D} />
@@ -98,7 +98,7 @@ export function BundlesPhone({ sent = false }: { sent?: boolean }) {
 
 export function PhoneSms() {
   return (
-    <svg viewBox="0 0 220 140" role="img" aria-label="Phone showing the SMS code">
+    <svg viewBox="52 8 116 126" role="img" aria-label="Phone showing the SMS code">
       <rect x="54" y="128" width="112" height="4" rx="2" fill={F} />
       <rect x="86" y="10" width="48" height="102" rx="6" fill={D} />
       <rect x="91" y="16" width="38" height="90" rx="3" fill="#fff" />
@@ -119,7 +119,7 @@ export function TaskBoard() {
     { y: 100, c: L, on: false },
   ]
   return (
-    <svg viewBox="0 0 220 140" role="img" aria-label="Clipboard with a list of work">
+    <svg viewBox="52 7 116 127" role="img" aria-label="Clipboard with a list of work">
       <rect x="54" y="128" width="112" height="4" rx="2" fill={F} />
       <rect x="66" y="16" width="88" height="110" rx="8" fill="#fff" stroke={D} strokeWidth="3" />
       <rect x="92" y="9" width="36" height="12" rx="4" fill={O} />
