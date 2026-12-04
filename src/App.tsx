@@ -251,9 +251,9 @@ function Stepper({ current }: { current: number }) {
   )
 }
 
-function Panel({ title, lead, wide, children }: { title: string; lead?: ReactNode; wide?: boolean; children: ReactNode }) {
+function Panel({ title, lead, children }: { title: string; lead?: ReactNode; children: ReactNode }) {
   return (
-    <section className={`panel ${wide ? 'wide' : ''}`}>
+    <section className="panel">
       <h1>{title}</h1>
       {lead && <p className="lead">{lead}</p>}
       {children}
@@ -293,7 +293,7 @@ const TASK_ICONS: Record<TaskId, ReactNode> = {
 function TaskScreen({ task, setTask, onContinue, onSkip }:
   { task: TaskId | null; setTask: (t: TaskId) => void; onContinue: () => void; onSkip: () => void }) {
   return (
-    <Panel wide title="What do you want to do first?" lead="Pick the task you will do most. You can always change this later.">
+    <Panel title="What do you want to do first?" lead="Pick the task you will do most. You can always change this later.">
       <form className="task-card" onSubmit={(e) => { e.preventDefault(); onContinue() }}>
         <div className="task-head">
           <span className="t" id="task-label">Your work</span>

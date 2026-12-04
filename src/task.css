@@ -1,5 +1,4 @@
 /* OB-00 "What do you want to do first?" */
-.panel.wide { max-width: 520px; }
 .task-card { background: var(--white); border-radius: var(--radius-lg); box-shadow: var(--shadow-card); overflow: hidden; }
 .task-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; background: var(--brand-strong); color: var(--white); padding: 16px 22px; }
 .task-head .t { font-family: var(--font-head); font-weight: 700; font-size: 15px; }
