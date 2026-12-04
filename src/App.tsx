@@ -224,7 +224,7 @@ export default function App() {
 /* ------------------------------------------------------------------ */
 
 const STEPS = [
-  { t: 'First task', d: 'What you will do most' },
+  { t: 'Your work', d: 'Orders, stock or payments' },
   { t: 'Verify mobile', d: 'SMS code to your number' },
   { t: 'Your details', d: 'Name and photo' },
   { t: 'Categories', d: 'What you sell' },
