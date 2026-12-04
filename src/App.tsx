@@ -2,13 +2,14 @@ import { useEffect, useRef, useState, type ReactNode } from 'react'
 import * as I from './components/Icons'
 import { BundlesPhone, Card, PhoneSms, Rack, Shop } from './components/Illustrations'
 import { Dashboard } from './Dashboard'
+import './task.css'
 
 /* ------------------------------------------------------------------ */
 /* Data                                                                */
 /* ------------------------------------------------------------------ */
 
 type Screen =
-  | 'splash' | 'mobile' | 'otp' | 'details' | 'categories'
+  | 'splash' | 'task' | 'mobile' | 'otp' | 'details' | 'categories'
   | 'review' | 'approved' | 'ready' | 'opening' | 'dashboard'
 
 export const CATEGORIES = [
@@ -19,6 +20,14 @@ export const CATEGORIES = [
   { id: 'kids', t: 'Kids wear', d: "Children's clothing" },
   { id: 'night', t: 'Nightwear', d: 'Nighties' },
 ]
+
+export const TASKS = [
+  { id: 'orders', t: 'Create orders', d: 'Turn enquiries into confirmed orders', can: 'Create orders and track payments' },
+  { id: 'stock', t: 'Check stock', d: 'See what is available before you confirm', can: 'Check live stock by size and colour' },
+  { id: 'payments', t: 'Follow up payments', d: 'Track pending amounts and send reminders', can: 'Follow up pending payments' },
+  { id: 'catalogue', t: 'Share catalogue', d: 'Send dress photos and wholesale prices', can: 'Share the catalogue and prices in one tap' },
+] as const
+type TaskId = (typeof TASKS)[number]['id']
 
 // Set by the office (read-only for sales staff)
 export const OFFICE = { role: 'Sales staff', area: 'Kottakkal, Malappuram', approver: 'Rafeeq' }
@@ -60,6 +69,7 @@ export default function App() {
   const [resumeTo, setResumeTo] = useState<Screen | null>(draft.name ? 'details' : null)
   const [sentAt, setSentAt] = useState<Date | null>(null)
   const [approvedAt, setApprovedAt] = useState<Date | null>(null)
+  const [task, setTask] = useState<TaskId | null>('orders')
   const [toast, setToast] = useState<string | null>(null)
 
   const go = (s: Screen) => { setScreen(s); window.scrollTo(0, 0) }
@@ -74,14 +84,14 @@ export default function App() {
   // Auto-advancing screens
   useEffect(() => {
     let t: number | undefined
-    if (screen === 'splash') t = window.setTimeout(() => go('mobile'), 1500)
+    if (screen === 'splash') t = window.setTimeout(() => go('task'), 1500)
     if (screen === 'opening') t = window.setTimeout(() => go('dashboard'), 2000)
     return () => clearTimeout(t)
   }, [screen])
 
   const restart = () => {
     clearDraft()
-    setPhone(''); setName(''); setPhoto(null); setCats([]); setResumeTo(null); setSentAt(null); setApprovedAt(null)
+    setPhone(''); setName(''); setPhoto(null); setCats([]); setResumeTo(null); setSentAt(null); setApprovedAt(null); setTask('orders')
     go('splash')
   }
 
@@ -116,9 +126,9 @@ export default function App() {
     )
   }
 
-  const step = ({ mobile: 1, otp: 1, details: 2, categories: 3, review: 4 } as Record<string, number>)[screen] ?? 5
+  const step = ({ task: 1, mobile: 1, otp: 1, details: 2, categories: 3, review: 4 } as Record<string, number>)[screen] ?? 5
   const art: Record<string, ReactNode> = {
-    mobile: <Shop />, otp: <PhoneSms />, details: <Card />, categories: <Rack />,
+    task: <Shop />, mobile: <Shop />, otp: <PhoneSms />, details: <Card />, categories: <Rack />,
     review: <BundlesPhone sent />, approved: <BundlesPhone />, ready: <Shop />,
   }
 
@@ -136,6 +146,13 @@ export default function App() {
           <I.Help size={14} /> Need help?
         </a>
 
+        {screen === 'task' && (
+          <TaskScreen
+            task={task} setTask={setTask}
+            onContinue={() => go('mobile')}
+            onSkip={() => { setTask(null); go('mobile') }}
+          />
+        )}
         {screen === 'mobile' && (
           <MobileScreen
             phone={phone}
@@ -191,7 +208,7 @@ export default function App() {
         )}
         {screen === 'ready' && (
           <ReadyScreen
-            name={name} photo={photo} cats={cats} approvedAt={approvedAt ?? new Date()}
+            name={name} photo={photo} cats={cats} task={task} approvedAt={approvedAt ?? new Date()}
             onGo={() => { clearDraft(); go('opening') }}
           />
         )}
@@ -233,9 +250,9 @@ function Stepper({ current }: { current: number }) {
   )
 }
 
-function Panel({ title, lead, children }: { title: string; lead?: ReactNode; children: ReactNode }) {
+function Panel({ title, lead, wide, children }: { title: string; lead?: ReactNode; wide?: boolean; children: ReactNode }) {
   return (
-    <section className="panel">
+    <section className={`panel ${wide ? 'wide' : ''}`}>
       <h1>{title}</h1>
       {lead && <p className="lead">{lead}</p>}
       {children}
@@ -262,6 +279,48 @@ function useFakeRequest(ms = 1500) {
     timer.current = window.setTimeout(() => { setBusy(false); fn() }, ms)
   }
   return [busy, run] as const
+}
+
+/* ------------------------------------------------------------------ */
+/* OB-00 First task                                                    */
+/* ------------------------------------------------------------------ */
+
+const TASK_ICONS: Record<TaskId, ReactNode> = {
+  orders: <I.Clipboard size={19} />, stock: <I.Gem size={19} />, payments: <I.Wallet size={19} />, catalogue: <I.Upload size={19} />,
+}
+
+function TaskScreen({ task, setTask, onContinue, onSkip }:
+  { task: TaskId | null; setTask: (t: TaskId) => void; onContinue: () => void; onSkip: () => void }) {
+  return (
+    <Panel wide title="What do you want to do first?" lead="Pick the task you will do most. You can always change this later.">
+      <form className="task-card" onSubmit={(e) => { e.preventDefault(); onContinue() }}>
+        <div className="task-head">
+          <span className="t" id="task-label">Your first task</span>
+          <button type="button" className="task-skip" onClick={onSkip}>Skip for now</button>
+        </div>
+        <div className="task-body">
+          <fieldset className="task-list" aria-labelledby="task-label">
+            {TASKS.map((x) => {
+              const on = task === x.id
+              return (
+                <label key={x.id} className={`task ${on ? 'on' : ''}`}>
+                  <input type="radio" name="first-task" className="sr" value={x.id} checked={on} onChange={() => setTask(x.id)} />
+                  <span className="ico">{TASK_ICONS[x.id]}</span>
+                  <span className="txt"><span className="t">{x.t}</span><br /><span className="d">{x.d}</span></span>
+                  <span className="radio" aria-hidden="true" />
+                </label>
+              )
+            })}
+          </fieldset>
+          <div className="actions">
+            <span className="spacer" />
+            <button type="submit" className="btn primary" disabled={!task}>Continue ›</button>
+          </div>
+        </div>
+      </form>
+      <p className="secure"><I.Lock size={13} /> Your information is secure with Threadora</p>
+    </Panel>
+  )
 }
 
 /* ------------------------------------------------------------------ */
@@ -640,8 +699,13 @@ function ApprovedScreen({ sentAt, approvedAt, phone, onContinue }: { sentAt: Dat
 /* OB-07 Account ready                                                 */
 /* ------------------------------------------------------------------ */
 
-function ReadyScreen({ name, photo, cats, approvedAt, onGo }:
-  { name: string; photo: string | null; cats: string[]; approvedAt: Date; onGo: () => void }) {
+const CAN_DO = ['Check live stock by size and colour', 'Share the catalogue and prices in one tap', 'Create orders and track payments']
+
+function ReadyScreen({ name, photo, cats, task, approvedAt, onGo }:
+  { name: string; photo: string | null; cats: string[]; task: TaskId | null; approvedAt: Date; onGo: () => void }) {
+  // The task picked on the first screen goes to the top of the list
+  const first = TASKS.find((x) => x.id === task)?.can
+  const can = first ? [first, ...CAN_DO.filter((c) => c !== first)].slice(0, 3) : CAN_DO
   return (
     <Panel title="Your account is ready" lead={`Welcome to Threadora, ${firstName(name)}. You're all set to start selling.`}>
       <div className="card">
@@ -659,7 +723,7 @@ function ReadyScreen({ name, photo, cats, approvedAt, onGo }:
         </div>
         <p className="can-label">You can now</p>
         <ul className="can">
-          {['Check live stock by size and colour', 'Share the catalogue and prices in one tap', 'Create orders and track payments'].map((t) => (
+          {can.map((t) => (
             <li key={t}><span className="tick"><I.Check size={11} strokeWidth={2.5} /></span>{t}</li>
           ))}
         </ul>

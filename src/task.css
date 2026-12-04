@@ -1,0 +1,29 @@
+/* OB-00 "What do you want to do first?" */
+.panel.wide { max-width: 520px; }
+.task-card { background: var(--white); border-radius: var(--radius-lg); box-shadow: var(--shadow-card); overflow: hidden; }
+.task-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; background: var(--brand-strong); color: var(--white); padding: 16px 22px; }
+.task-head .t { font-family: var(--font-head); font-weight: 700; font-size: 15px; }
+.task-skip { background: none; border: 0; padding: 4px 0; color: #d6ebdf; font: inherit; font-size: 13px; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.task-skip:hover { color: var(--white); }
+.task-skip:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 4px; }
+.task-body { padding: 22px; }
+.task-list { display: grid; gap: 10px; border: 0; margin: 0; padding: 0; }
+.task { display: flex; align-items: center; gap: 14px; padding: 14px 16px; border: 1.5px solid var(--border); border-radius: 12px; background: var(--white); cursor: pointer; transition: border-color 0.15s, background 0.15s; }
+.task:hover { border-color: var(--border-strong); }
+.task.on { border-color: var(--brand); background: var(--brand-subtle); }
+.task:has(input:focus-visible) { outline: 2px solid var(--brand); outline-offset: 2px; }
+.task .ico { width: 38px; height: 38px; flex: none; border-radius: 10px; display: grid; place-items: center; background: var(--muted); color: var(--brand-strong); }
+.task.on .ico { background: #dcede3; color: var(--brand); }
+.task .txt { flex: 1; min-width: 0; }
+.task .t { font-weight: 600; font-size: 14px; color: var(--text); }
+.task .d { font-size: 12.5px; color: var(--text-2); margin-top: 2px; }
+.task .radio { width: 22px; height: 22px; flex: none; border-radius: 50%; border: 2px solid var(--border-strong); display: grid; place-items: center; }
+.task.on .radio { border-color: var(--brand); }
+.task.on .radio::after { content: ''; width: 12px; height: 12px; border-radius: 50%; background: var(--brand); }
+.sr { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); border: 0; white-space: nowrap; }
+.secure { display: flex; align-items: center; justify-content: center; gap: 6px; margin-top: 16px; font-size: 12.5px; color: var(--text-3); }
+@media (max-width: 860px) {
+  .task-head { padding: 14px 16px; }
+  .task-body { padding: 16px; }
+  .task { padding: 12px; gap: 12px; }
+}

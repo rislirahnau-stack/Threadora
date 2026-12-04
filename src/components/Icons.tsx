@@ -35,3 +35,7 @@ export const Alert = (p: P) => <Base {...p}><circle cx="12" cy="12" r="9" /><pat
 export const Search = (p: P) => <Base {...p}><circle cx="11" cy="11" r="7" /><path d="M20 20l-4-4" /></Base>
 export const Bell = (p: P) => <Base {...p}><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4l2-2z" /><path d="M10 20a2 2 0 0 0 4 0" /></Base>
 export const Plus = (p: P) => <Base {...p}><path d="M12 5v14M5 12h14" /></Base>
+export const Clipboard = (p: P) => <Base {...p}><rect x="6" y="5" width="12" height="16" rx="2" /><path d="M9 5V4h6v1" /><path d="M9 11h6M9 15h4" /></Base>
+export const Gem = (p: P) => <Base {...p}><path d="M6 4h12l3 5-9 11L3 9l3-5z" /><path d="M3 9h18M9 4l3 16 3-16" /></Base>
+export const Wallet = (p: P) => <Base {...p}><path d="M4 7a2 2 0 0 1 2-2h11v4" /><rect x="4" y="7" width="16" height="12" rx="2" /><path d="M16 13h.01" /></Base>
+export const Upload = (p: P) => <Base {...p}><path d="M12 15V4M7.5 8.5L12 4l4.5 4.5" /><path d="M5 14v4a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-4" /></Base>
