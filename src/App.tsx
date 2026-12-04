@@ -296,7 +296,7 @@ function TaskScreen({ task, setTask, onContinue, onSkip }:
     <Panel wide title="What do you want to do first?" lead="Pick the task you will do most. You can always change this later.">
       <form className="task-card" onSubmit={(e) => { e.preventDefault(); onContinue() }}>
         <div className="task-head">
-          <span className="t" id="task-label">Your first task</span>
+          <span className="t" id="task-label">Your work</span>
           <button type="button" className="task-skip" onClick={onSkip}>Skip for now</button>
         </div>
         <div className="task-body">
