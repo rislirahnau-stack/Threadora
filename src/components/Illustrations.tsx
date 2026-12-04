@@ -110,3 +110,33 @@ export function PhoneSms() {
     </svg>
   )
 }
+
+export function TaskBoard() {
+  const rows = [
+    { y: 34, c: G, on: true },
+    { y: 56, c: O, on: false },
+    { y: 78, c: D, on: false },
+    { y: 100, c: L, on: false },
+  ]
+  return (
+    <svg viewBox="0 0 220 140" role="img" aria-label="Clipboard with a list of work">
+      <rect x="54" y="128" width="112" height="4" rx="2" fill={F} />
+      <rect x="66" y="16" width="88" height="110" rx="8" fill="#fff" stroke={D} strokeWidth="3" />
+      <rect x="92" y="9" width="36" height="12" rx="4" fill={O} />
+      {rows.map((r) => (
+        <g key={r.y}>
+          {r.on && <rect x="72" y={r.y - 3} width="76" height="18" rx="4" fill="#EEF6F1" />}
+          <rect x="77" y={r.y} width="12" height="12" rx="3" fill={r.c} />
+          <rect x="95" y={r.y + 2} width={r.on ? 32 : 36} height="3" rx="1.5" fill={r.on ? D : S} />
+          <rect x="95" y={r.y + 8} width="24" height="2.5" rx="1.25" fill={F} />
+          {r.on && (
+            <>
+              <circle cx="140" cy={r.y + 6} r="5.5" fill={G} />
+              <path d={`M137.5 ${r.y + 6}l1.8 1.8 3.4-3.4`} stroke="#fff" strokeWidth="1.6" fill="none" strokeLinecap="round" strokeLinejoin="round" />
+            </>
+          )}
+        </g>
+      ))}
+    </svg>
+  )
+}

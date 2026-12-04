@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import * as I from './components/Icons'
-import { BundlesPhone, Card, PhoneSms, Rack, Shop } from './components/Illustrations'
+import { BundlesPhone, Card, PhoneSms, Rack, Shop, TaskBoard } from './components/Illustrations'
 import { Dashboard } from './Dashboard'
 import './task.css'
 
@@ -128,7 +128,7 @@ export default function App() {
 
   const step = ({ task: 1, mobile: 2, otp: 2, details: 3, categories: 4, review: 5 } as Record<string, number>)[screen] ?? 6
   const art: Record<string, ReactNode> = {
-    task: <Shop />, mobile: <Shop />, otp: <PhoneSms />, details: <Card />, categories: <Rack />,
+    task: <TaskBoard />, mobile: <Shop />, otp: <PhoneSms />, details: <Card />, categories: <Rack />,
     review: <BundlesPhone sent />, approved: <BundlesPhone />, ready: <Shop />,
   }
 
