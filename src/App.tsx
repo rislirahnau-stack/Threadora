@@ -69,7 +69,7 @@ export default function App() {
   const [resumeTo, setResumeTo] = useState<Screen | null>(draft.name ? 'details' : null)
   const [sentAt, setSentAt] = useState<Date | null>(null)
   const [approvedAt, setApprovedAt] = useState<Date | null>(null)
-  const [task, setTask] = useState<TaskId | null>('orders')
+  const [task, setTask] = useState<TaskId | null>(null)
   const [toast, setToast] = useState<string | null>(null)
 
   const go = (s: Screen) => { setScreen(s); window.scrollTo(0, 0) }
@@ -91,7 +91,7 @@ export default function App() {
 
   const restart = () => {
     clearDraft()
-    setPhone(''); setName(''); setPhoto(null); setCats([]); setResumeTo(null); setSentAt(null); setApprovedAt(null); setTask('orders')
+    setPhone(''); setName(''); setPhoto(null); setCats([]); setResumeTo(null); setSentAt(null); setApprovedAt(null); setTask(null)
     go('splash')
   }
 
@@ -126,7 +126,7 @@ export default function App() {
     )
   }
 
-  const step = ({ task: 1, mobile: 1, otp: 1, details: 2, categories: 3, review: 4 } as Record<string, number>)[screen] ?? 5
+  const step = ({ task: 1, mobile: 2, otp: 2, details: 3, categories: 4, review: 5 } as Record<string, number>)[screen] ?? 6
   const art: Record<string, ReactNode> = {
     task: <Shop />, mobile: <Shop />, otp: <PhoneSms />, details: <Card />, categories: <Rack />,
     review: <BundlesPhone sent />, approved: <BundlesPhone />, ready: <Shop />,
@@ -224,6 +224,7 @@ export default function App() {
 /* ------------------------------------------------------------------ */
 
 const STEPS = [
+  { t: 'First task', d: 'What you will do most' },
   { t: 'Verify mobile', d: 'SMS code to your number' },
   { t: 'Your details', d: 'Name and photo' },
   { t: 'Categories', d: 'What you sell' },
