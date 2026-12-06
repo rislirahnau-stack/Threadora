@@ -177,13 +177,16 @@ function Overview({ t, lang, first, picked, focus, openOrders, notify }: {
     el?.focus({ preventScroll: true })
   }
 
-  // Layout: row 1 = Today + Payments, row 2 = Pipeline + Running low.
-  // The task picked in onboarding ("Your work") moves its card to the top.
   const tag = (f: Focus) => (focus === f ? <span className="yw">{t('Your work')}</span> : null)
   const ord = (desk: number, mobile: number) => ({ '--o': desk, '--om': mobile } as CSSProperties)
-  const pos = focus === 'orders' || focus === 'stock'
-    ? { pipe: ord(1, focus === 'orders' ? 0 : 3), stock: ord(2, focus === 'stock' ? 0 : 4), today: ord(3, 1), pay: ord(4, 2) }
-    : { today: ord(focus === 'payments' ? 2 : 1, 1), pay: ord(focus === 'payments' ? 1 : 2, focus === 'payments' ? 0 : 2), pipe: ord(3, 3), stock: ord(4, 4) }
+  // Desktop: two columns. Left = Today, Orders. Right = Payments, Running low.
+  // The "Your work" card goes to the top of its column, and first on phones.
+  const pos = {
+    today: ord(focus === 'orders' ? 2 : 1, 1),
+    pipe: ord(focus === 'orders' ? 1 : 2, focus === 'orders' ? 0 : 3),
+    pay: ord(focus === 'stock' ? 2 : 1, focus === 'payments' ? 0 : 2),
+    stock: ord(focus === 'stock' ? 1 : 2, focus === 'stock' ? 0 : 4),
+  }
 
   return (
     <div className="ov">
@@ -228,39 +231,54 @@ function Overview({ t, lang, first, picked, focus, openOrders, notify }: {
       </section>
 
       <div className="dgrid">
-        <section className="dcard today" style={pos.today}>
-          <Today t={t} />
-        </section>
+        <div className="dcol">
+          <section className="dcard today" style={pos.today}>
+            <Today t={t} />
+          </section>
 
-        <section className={`dcard pay ${focus === 'payments' ? 'focus' : ''}`} style={pos.pay} ref={payRef} tabIndex={-1}>
-          <Payments t={t} total={due} tag={tag('payments')} notify={notify} />
-        </section>
-
-        <section className={`dcard pipe ${focus === 'orders' ? 'focus' : ''}`} style={pos.pipe}>
-          <div className="dhead">
-            <h2>{t('Order pipeline')} {tag('orders')}</h2>
-            <button className="more" onClick={() => openOrders('all')}>{ml ? t('Orders') : `All ${ORDERS.length} orders`} ›</button>
-          </div>
-          <ol className="stages">
-            {STAGES.map((s) => {
-              const list = ORDERS.filter((x) => x.stage === s.id)
-              const amt = list.reduce((n, x) => n + (x.amount ?? 0), 0)
-              return (
-                <li key={s.id}>
-                  <button onClick={() => openOrders(s.id)} style={{ '--c': s.dot } as CSSProperties}>
-                    <span className="sl"><i />{t(s.id)}</span>
-                    <span className="sn">{list.length}</span>
-                    <span className="ss">{amt ? lakh(amt) : 'Reply needed'}</span>
-                  </button>
+          <section className={`dcard pipe ${focus === 'orders' ? 'focus' : ''}`} style={pos.pipe}>
+            <div className="dhead">
+              <h2>{t('Orders')} {tag('orders')}</h2>
+              <button className="more" onClick={() => openOrders('all')}>{ml ? t('Show all') : `All ${ORDERS.length}`} ›</button>
+            </div>
+            <ol className="stages">
+              {STAGES.map((s) => {
+                const n = ORDERS.filter((x) => x.stage === s.id).length
+                return (
+                  <li key={s.id}>
+                    <button onClick={() => openOrders(s.id)} style={{ '--c': s.dot } as CSSProperties} aria-label={`${n} ${t(s.id)}`}>
+                      <span className="sn">{n}</span>
+                      <span className="sl"><i />{t(s.id)}</span>
+                    </button>
+                  </li>
+                )
+              })}
+            </ol>
+            <div className="subhead">
+              <h3>{t('To dispatch today')}</h3>
+              <button className="more" onClick={() => openOrders('today')}>{ml ? t('Show all') : `All ${today.length}`} ›</button>
+            </div>
+            <ul className="olist">
+              {today.slice(0, 3).map((x) => (
+                <li key={x.id}>
+                  <div><b>{x.shop}</b><span>{x.town} · #{x.id}</span></div>
+                  <span className="pcs">{x.pcs} pcs</span>
+                  <span className="via"><I.Truck size={14} />{x.dispatch === 'bus' ? 'Bus, 4 PM' : 'Courier'}</span>
                 </li>
-              )
-            })}
-          </ol>
-        </section>
+              ))}
+            </ul>
+          </section>
+        </div>
 
-        <section className={`dcard stock ${focus === 'stock' ? 'focus' : ''}`} style={pos.stock} ref={stockRef} tabIndex={-1}>
-          <LowStock t={t} products={products} catName={catName} tag={tag('stock')} />
-        </section>
+        <div className="dcol">
+          <section className={`dcard pay ${focus === 'payments' ? 'focus' : ''}`} style={pos.pay} ref={payRef} tabIndex={-1}>
+            <Payments t={t} total={due} tag={tag('payments')} notify={notify} />
+          </section>
+
+          <section className={`dcard stock ${focus === 'stock' ? 'focus' : ''}`} style={pos.stock} ref={stockRef} tabIndex={-1}>
+            <LowStock t={t} products={products} catName={catName} tag={tag('stock')} />
+          </section>
+        </div>
       </div>
     </div>
   )
