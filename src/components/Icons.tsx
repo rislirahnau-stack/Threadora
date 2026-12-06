@@ -39,3 +39,12 @@ export const Clipboard = (p: P) => <Base {...p}><rect x="6" y="5" width="12" hei
 export const Gem = (p: P) => <Base {...p}><path d="M6 4h12l3 5-9 11L3 9l3-5z" /><path d="M3 9h18M9 4l3 16 3-16" /></Base>
 export const Wallet = (p: P) => <Base {...p}><path d="M4 7a2 2 0 0 1 2-2h11v4" /><rect x="4" y="7" width="16" height="12" rx="2" /><path d="M16 13h.01" /></Base>
 export const Upload = (p: P) => <Base {...p}><path d="M12 15V4M7.5 8.5L12 4l4.5 4.5" /><path d="M5 14v4a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-4" /></Base>
+export const Home = (p: P) => <Base {...p}><path d="M4 11l8-7 8 7" /><path d="M6 9.5V20h12V9.5" /><path d="M10 20v-5h4v5" /></Base>
+export const Tag = (p: P) => <Base {...p}><path d="M3 12V4h8l10 10-8 8L3 12z" /><path d="M7.5 7.5h.01" /></Base>
+export const Box = (p: P) => <Base {...p}><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3z" /><path d="M4 7.5l8 4.5 8-4.5" /><path d="M12 12v9" /></Base>
+export const Card = (p: P) => <Base {...p}><rect x="3" y="5" width="18" height="14" rx="2" /><path d="M3 10h18" /><path d="M15 15h2" /></Base>
+export const Truck = (p: P) => <Base {...p}><path d="M3 6h11v10H3z" /><path d="M14 9h4l3 3v4h-7" /><circle cx="7" cy="17.5" r="1.8" /><circle cx="17" cy="17.5" r="1.8" /></Base>
+export const Users = (p: P) => <Base {...p}><circle cx="12" cy="8" r="4" /><path d="M4 21a8 8 0 0 1 16 0" /></Base>
+export const X = (p: P) => <Base {...p}><path d="M6 6l12 12M18 6L6 18" /></Base>
+export const Share = (p: P) => <Base {...p}><circle cx="18" cy="5" r="2.5" /><circle cx="6" cy="12" r="2.5" /><circle cx="18" cy="19" r="2.5" /><path d="M8.2 10.8l7.6-4.4M8.2 13.2l7.6 4.4" /></Base>
+export const ArrowLeft = (p: P) => <Base {...p}><path d="M19 12H5M11 6l-6 6 6 6" /></Base>
