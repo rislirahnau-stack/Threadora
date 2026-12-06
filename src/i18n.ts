@@ -65,6 +65,7 @@ const ML: Record<string, string> = {
   'Chat with office': 'ഓഫീസുമായി ചാറ്റ്',
   'Your work': 'നിങ്ങളുടെ ജോലി',
   'Notifications': 'അറിയിപ്പുകൾ',
+  'Pipeline': 'പൈപ്പ്‌ലൈൻ',
   'Running low': 'സ്റ്റോക്ക് കുറയുന്നവ',
   'available': 'ലഭ്യം',
 }

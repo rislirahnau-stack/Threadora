@@ -3,7 +3,7 @@ import * as I from './components/Icons'
 import { CATEGORIES, OFFICE } from './App'
 import {
   ORDERS, OPEN_STAGES, PAYMENTS, PRODUCTS, STAGES, TODAY,
-  available, inr, lakh, stockStatus,
+  available, inr, lakh, stockStatus, type Order,
 } from './dashData'
 import { translate, type Lang } from './i18n'
 import { OrdersPage, type OrderFilter } from './Orders'
@@ -11,25 +11,34 @@ import './dash.css'
 
 type Page = 'overview' | 'enquiries' | 'catalogue' | 'stock' | 'orders' | 'payments' | 'dispatch' | 'shops'
 type Focus = 'orders' | 'stock' | 'payments' | 'catalogue' | null
+type T = (s: string) => string
 
-const NAV: { id: Page; label: string; icon: ReactNode; badge?: number }[] = [
-  { id: 'overview', label: 'Overview', icon: <I.Home size={19} /> },
-  { id: 'enquiries', label: 'Enquiries', icon: <I.Chat size={19} />, badge: ORDERS.filter((x) => x.stage === 'enquiry').length },
-  { id: 'catalogue', label: 'Catalogue', icon: <I.Tag size={19} /> },
-  { id: 'stock', label: 'Stock', icon: <I.Box size={19} /> },
-  { id: 'orders', label: 'Orders', icon: <I.Clipboard size={19} />, badge: ORDERS.filter((x) => OPEN_STAGES.includes(x.stage)).length },
-  { id: 'payments', label: 'Payments', icon: <I.Card size={19} /> },
-  { id: 'dispatch', label: 'Dispatch', icon: <I.Truck size={19} /> },
-  { id: 'shops', label: 'Shops', icon: <I.Users size={19} /> },
+const NAV: { id: Page; label: string; badge?: number }[] = [
+  { id: 'overview', label: 'Overview' },
+  { id: 'enquiries', label: 'Enquiries', badge: ORDERS.filter((x) => x.stage === 'enquiry').length },
+  { id: 'orders', label: 'Orders', badge: ORDERS.filter((x) => OPEN_STAGES.includes(x.stage)).length },
+  { id: 'stock', label: 'Stock' },
+  { id: 'catalogue', label: 'Catalogue' },
+  { id: 'payments', label: 'Payments' },
+  { id: 'dispatch', label: 'Dispatch' },
+  { id: 'shops', label: 'Shops' },
 ]
 
 const OFFICE_CHAT = 'https://wa.me/?text=' + encodeURIComponent('Hi, I need help with Threadora.')
 const wa = (text: string) => 'https://wa.me/?text=' + encodeURIComponent(text)
+const initials = (s: string) => s.split(/\s+/).map((w) => w[0]).slice(0, 2).join('').toUpperCase()
+const TINTS = ['#dcefe4', '#fde6c8', '#dfe8f8', '#ece3f6', '#f9dede', '#e6ecea']
+const tint = (s: string) => TINTS[[...s].reduce((n, c) => n + c.charCodeAt(0), 0) % TINTS.length]
+
+function Avatar({ name }: { name: string }) {
+  return <span className="ava" style={{ background: tint(name) }} aria-hidden="true">{initials(name)}</span>
+}
 
 export function Dashboard({ name, photo, cats, task }: { name: string; photo: string | null; cats: string[]; task?: Focus }) {
   const [page, setPage] = useState<Page>('overview')
   const [filter, setFilter] = useState<OrderFilter>('open')
   const [query, setQuery] = useState('')
+  const [searchOpen, setSearchOpen] = useState(false)
   const [lang, setLang] = useState<Lang>('en')
   const [toast, setToast] = useState<string | null>(null)
   const t = translate(lang)
@@ -41,67 +50,55 @@ export function Dashboard({ name, photo, cats, task }: { name: string; photo: st
   }, [toast])
 
   const first = name.trim().split(/\s+/)[0] || 'there'
-  const initial = (first[0] || '?').toUpperCase()
   const picked = cats.length ? cats : ['kurtis', 'gowns']
 
+  const go = (p: Page) => { setPage(p); if (p === 'orders') setFilter('open'); window.scrollTo(0, 0) }
   const openOrders = (f: OrderFilter) => { setFilter(f); setPage('orders'); window.scrollTo(0, 0) }
   const onSearch = (q: string) => { setQuery(q); if (q && page !== 'orders') { setFilter('all'); setPage('orders') } }
 
   return (
     <div className="dash" lang={lang === 'ml' ? 'ml' : 'en'}>
-      <nav className="side" aria-label="Main">
+      <header className="dtop">
         <div className="logo">Threadora<span className="dot">.</span></div>
-        <ul>
-          {NAV.map((n) => (
-            <li key={n.id}>
-              <button className={`nav ${page === n.id ? 'on' : ''}`} aria-current={page === n.id ? 'page' : undefined}
-                onClick={() => { setPage(n.id); if (n.id === 'orders') setFilter('open'); window.scrollTo(0, 0) }}>
-                {n.icon}<span className="lbl">{t(n.label)}</span>
-                {n.badge ? <span className="badge">{n.badge}</span> : null}
-              </button>
-            </li>
-          ))}
-        </ul>
-        <div className="helpcard">
-          <b>{t('Need help?')}</b>
-          <p>{t('Chat with the office on WhatsApp.')}</p>
-          <a className="btn-out" href={OFFICE_CHAT} target="_blank" rel="noreferrer">{t('Chat with office')}</a>
-        </div>
-      </nav>
 
-      <div className="main">
-        <header className="dtop">
-          <label className="dsearch">
-            <I.Search size={18} />
-            <span className="sr">{t('Search shop, dress or order')}</span>
-            <input type="search" placeholder={t('Search shop, dress or order')} value={query} onChange={(e) => onSearch(e.target.value)} />
-          </label>
-          <div className="dtop-right">
-            <div className="lang" role="group" aria-label="Language">
-              <button aria-pressed={lang === 'en'} onClick={() => setLang('en')}>English</button>
-              <span aria-hidden="true">|</span>
-              <button aria-pressed={lang === 'ml'} onClick={() => setLang('ml')} lang="ml">മലയാളം</button>
-            </div>
-            <Bell t={t} />
-            <div className="me">
-              <span className="av">{photo ? <img src={photo} alt="" /> : initial}</span>
-              <span className="nm">{first}</span>
-            </div>
-          </div>
-        </header>
-
-        <nav className="mnav" aria-label="Main">
+        <nav className="pnav" aria-label="Main">
           {NAV.map((n) => (
-            <button key={n.id} className={page === n.id ? 'on' : ''} aria-current={page === n.id ? 'page' : undefined}
-              onClick={() => { setPage(n.id); if (n.id === 'orders') setFilter('open') }}>
+            <button key={n.id} className={page === n.id ? 'on' : ''} aria-current={page === n.id ? 'page' : undefined} onClick={() => go(n.id)}>
               {t(n.label)}{n.badge ? <span className="badge">{n.badge}</span> : null}
             </button>
           ))}
         </nav>
 
+        <div className="dtop-right">
+          {searchOpen || query ? (
+            <label className="dsearch">
+              <I.Search size={17} />
+              <span className="sr">{t('Search shop, dress or order')}</span>
+              <input type="search" autoFocus placeholder={t('Search shop, dress or order')} value={query}
+                onChange={(e) => onSearch(e.target.value)} onBlur={() => setSearchOpen(false)}
+                onKeyDown={(e) => { if (e.key === 'Escape') { onSearch(''); setSearchOpen(false) } }} />
+            </label>
+          ) : (
+            <button className="iconbtn" aria-label={t('Search shop, dress or order')} onClick={() => setSearchOpen(true)}><I.Search size={18} /></button>
+          )}
+          <div className="lang" role="group" aria-label="Language">
+            <button aria-pressed={lang === 'en'} onClick={() => setLang('en')}>EN</button>
+            <button aria-pressed={lang === 'ml'} onClick={() => setLang('ml')} lang="ml">മല</button>
+          </div>
+          <a className="iconbtn" href={OFFICE_CHAT} target="_blank" rel="noreferrer" aria-label={t('Chat with office')} title={t('Chat with office')}>
+            <I.Help size={18} />
+          </a>
+          <Bell t={t} />
+          <div className="me">
+            <span className="av">{photo ? <img src={photo} alt="" /> : initials(name || first)}</span>
+            <span className="nm"><b>{first}</b><span>{OFFICE.role}</span></span>
+          </div>
+        </div>
+      </header>
+
+      <main className="main">
         {page === 'overview' && (
-          <Overview t={t} lang={lang} first={first} picked={picked} focus={task ?? null}
-            openOrders={openOrders} notify={setToast} />
+          <Overview t={t} lang={lang} first={first} picked={picked} focus={task ?? null} openOrders={openOrders} notify={setToast} />
         )}
         {page === 'orders' && (
           <OrdersPage filter={filter} setFilter={setFilter} query={query} setQuery={setQuery} t={t}
@@ -111,17 +108,17 @@ export function Dashboard({ name, photo, cats, task }: { name: string; photo: st
           <section className="soon">
             <h1>{t(NAV.find((n) => n.id === page)!.label)}</h1>
             <p>This page is being designed next. Overview and Orders work today.</p>
-            <button className="btn primary" onClick={() => setPage('overview')}><I.ArrowLeft size={16} /> {t('Overview')}</button>
+            <button className="pbtn dark" onClick={() => setPage('overview')}><I.ArrowLeft size={16} /> {t('Overview')}</button>
           </section>
         )}
-      </div>
+      </main>
 
       {toast && <div className="toast" role="status">{toast}</div>}
     </div>
   )
 }
 
-function Bell({ t }: { t: (s: string) => string }) {
+function Bell({ t }: { t: T }) {
   const [open, setOpen] = useState(false)
   const ref = useRef<HTMLDivElement>(null)
   useEffect(() => {
@@ -134,8 +131,8 @@ function Bell({ t }: { t: (s: string) => string }) {
   }, [open])
   return (
     <div className="bellwrap" ref={ref}>
-      <button className="bell" aria-label={`${t('Notifications')}, 3 new`} aria-expanded={open} onClick={() => setOpen(!open)}>
-        <I.Bell size={20} /><span className="ping" />
+      <button className="iconbtn" aria-label={`${t('Notifications')}, 3 new`} aria-expanded={open} onClick={() => setOpen(!open)}>
+        <I.Bell size={18} /><span className="ping" />
       </button>
       {open && (
         <div className="pop" role="dialog" aria-label={t('Notifications')}>
@@ -152,12 +149,13 @@ function Bell({ t }: { t: (s: string) => string }) {
 /* ---------------- Overview ---------------- */
 
 function Overview({ t, lang, first, picked, focus, openOrders, notify }: {
-  t: (s: string) => string; lang: Lang; first: string; picked: string[]; focus: Focus
+  t: T; lang: Lang; first: string; picked: string[]; focus: Focus
   openOrders: (f: OrderFilter) => void; notify: (m: string) => void
 }) {
   const [alert, setAlert] = useState<'open' | 'sent' | 'closed'>('open')
   const stockRef = useRef<HTMLElement>(null)
   const payRef = useRef<HTMLElement>(null)
+  const ml = lang === 'ml'
 
   const hour = new Date().getHours()
   const greet = t(hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening')
@@ -170,115 +168,80 @@ function Overview({ t, lang, first, picked, focus, openOrders, notify }: {
   const products = PRODUCTS.filter((x) => picked.includes(x.cat))
   const low = products.filter((x) => stockStatus(x) === 'low')
   const catName = (id: string) => CATEGORIES.find((c) => c.id === id)?.t ?? id
-  const ml = lang === 'ml'
 
   const jump = (el: HTMLElement | null) => {
     el?.scrollIntoView({ behavior: 'smooth', block: 'center' })
     el?.focus({ preventScroll: true })
   }
 
+  // The task picked in onboarding ("Your work") goes first in the bottom row, and first on phones.
   const tag = (f: Focus) => (focus === f ? <span className="yw">{t('Your work')}</span> : null)
   const ord = (desk: number, mobile: number) => ({ '--o': desk, '--om': mobile } as CSSProperties)
-  // Desktop: two columns. Left = Today, Orders. Right = Payments, Running low.
-  // The "Your work" card goes to the top of its column, and first on phones.
   const pos = {
-    today: ord(focus === 'orders' ? 2 : 1, 1),
-    pipe: ord(focus === 'orders' ? 1 : 2, focus === 'orders' ? 0 : 3),
-    pay: ord(focus === 'stock' ? 2 : 1, focus === 'payments' ? 0 : 2),
-    stock: ord(focus === 'stock' ? 1 : 2, focus === 'stock' ? 0 : 4),
+    pipe: ord(0, focus === 'orders' ? 0 : 3),
+    today: ord(focus === 'payments' || focus === 'stock' ? 2 : 1, 1),
+    pay: ord(focus === 'payments' ? 1 : 2, focus === 'payments' ? 0 : 2),
+    stock: ord(focus === 'stock' ? 1 : 3, focus === 'stock' ? 0 : 4),
   }
 
   return (
     <div className="ov">
       <div className="hello">
         <div>
+          <p className="eyebrow">{OFFICE.area} · {picked.map(catName).join(', ')}</p>
           <h1>{greet}, {first}</h1>
-          <p className="sub">{OFFICE.area} · {picked.map(catName).join(', ')}</p>
         </div>
         <div className="hello-actions">
-          <a className={`btn ${focus === 'catalogue' ? 'primary' : 'outline'}`} target="_blank" rel="noreferrer"
+          <a className={`pbtn ${focus === 'catalogue' ? 'dark' : 'light'}`} target="_blank" rel="noreferrer"
             href={wa(`New ${picked.map(catName).join(', ')} stock is in. See the Threadora wholesale catalogue and prices.`)}>
-            <I.Share size={17} /> {t('Share catalogue')}
+            <I.Share size={16} /> {t('Share catalogue')}
           </a>
-          <button className={`btn ${focus === 'catalogue' ? 'outline' : 'primary'}`} onClick={() => notify('The new order form is the next screen we build.')}>
-            <I.Plus size={18} /> {t('New order')}
+          <button className={`pbtn ${focus === 'catalogue' ? 'light' : 'dark'}`} onClick={() => notify('The new order form is the next screen we build.')}>
+            <I.Plus size={17} /> {t('New order')}
           </button>
         </div>
       </div>
 
       {alert !== 'closed' && (
         <div className={`dalert ${alert === 'sent' ? 'ok' : ''}`} role={alert === 'open' ? 'alert' : 'status'}>
-          {alert === 'open' ? <I.Alert size={20} /> : <I.Check size={20} />}
+          <span className="aic">{alert === 'open' ? <I.Alert size={18} /> : <I.Check size={18} />}</span>
           <p>
             {alert === 'open'
               ? <><b>{t('Washing delayed.')}</b> {t('Batch K-204 is in Punjab and returns Thursday. 2 orders are affected.')}</>
               : <><b>{t('Buyers notified.')}</b> {t('Lakshmi Textiles and Anu Garments got a WhatsApp update about the delay.')}</>}
           </p>
-          {alert === 'open' && <button className="btn warn" onClick={() => setAlert('sent')}>{t('Notify buyers')}</button>}
-          <button className="x" aria-label={t('Dismiss')} onClick={() => setAlert('closed')}><I.X size={18} /></button>
+          {alert === 'open' && <button className="pbtn warn" onClick={() => setAlert('sent')}>{t('Notify buyers')}</button>}
+          <button className="iconbtn sm" aria-label={t('Dismiss')} onClick={() => setAlert('closed')}><I.X size={16} /></button>
         </div>
       )}
 
       <section className="dkpis" aria-label="Summary">
-        <Kpi icon={<I.Clipboard size={18} />} label={t('Open orders')} value={String(open.length)}
+        <Kpi icon={<I.Clipboard size={17} />} label={t('Open orders')} value={String(open.length)}
           note={t('across 4 stages')} onClick={() => openOrders('open')} />
-        <Kpi icon={<I.Wallet size={18} />} label={t('Pending payments')} value={lakh(due)}
+        <Kpi icon={<I.Wallet size={17} />} label={t('Pending payments')} value={lakh(due)}
           note={ml ? `${overdue.length} ${t('overdue')}` : `${overdue.length} shops overdue`} urgent onClick={() => jump(payRef.current)} />
-        <Kpi icon={<I.Box size={18} />} label={t('Low stock items')} value={String(low.length)}
+        <Kpi icon={<I.Box size={17} />} label={t('Low stock items')} value={String(low.length)}
           note={t('below minimum')} urgent={low.length > 0} onClick={() => jump(stockRef.current)} />
-        <Kpi icon={<I.Truck size={18} />} label={t('To dispatch today')} value={String(today.length)}
+        <Kpi icon={<I.Truck size={17} />} label={t('To dispatch today')} value={String(today.length)}
           note={`${bus} bus · ${today.length - bus} courier`} onClick={() => openOrders('today')} />
       </section>
 
       <div className="dgrid">
-        <div className="dcol">
-          <section className="dcard today" style={pos.today}>
-            <Today t={t} />
-          </section>
+        <section className={`dcard pipe ${focus === 'orders' ? 'focus' : ''}`} style={pos.pipe}>
+          <Pipeline t={t} tag={tag('orders')} today={today} openOrders={openOrders} />
+        </section>
 
-          <section className={`dcard pipe ${focus === 'orders' ? 'focus' : ''}`} style={pos.pipe}>
-            <div className="dhead">
-              <h2>{t('Orders')} {tag('orders')}</h2>
-              <button className="more" onClick={() => openOrders('all')}>{ml ? t('Show all') : `All ${ORDERS.length}`} ›</button>
-            </div>
-            <ol className="stages">
-              {STAGES.map((s) => {
-                const n = ORDERS.filter((x) => x.stage === s.id).length
-                return (
-                  <li key={s.id}>
-                    <button onClick={() => openOrders(s.id)} style={{ '--c': s.dot } as CSSProperties} aria-label={`${n} ${t(s.id)}`}>
-                      <span className="sn">{n}</span>
-                      <span className="sl"><i />{t(s.id)}</span>
-                    </button>
-                  </li>
-                )
-              })}
-            </ol>
-            <div className="subhead">
-              <h3>{t('To dispatch today')}</h3>
-              <button className="more" onClick={() => openOrders('today')}>{ml ? t('Show all') : `All ${today.length}`} ›</button>
-            </div>
-            <ul className="olist">
-              {today.slice(0, 3).map((x) => (
-                <li key={x.id}>
-                  <div><b>{x.shop}</b><span>{x.town} · #{x.id}</span></div>
-                  <span className="pcs">{x.pcs} pcs</span>
-                  <span className="via"><I.Truck size={14} />{x.dispatch === 'bus' ? 'Bus, 4 PM' : 'Courier'}</span>
-                </li>
-              ))}
-            </ul>
-          </section>
-        </div>
+        <section className="dcard today" style={pos.today}>
+          <Today t={t} />
+        </section>
 
-        <div className="dcol">
-          <section className={`dcard pay ${focus === 'payments' ? 'focus' : ''}`} style={pos.pay} ref={payRef} tabIndex={-1}>
-            <Payments t={t} total={due} tag={tag('payments')} notify={notify} />
-          </section>
+        <section className={`dcard pay ${focus === 'payments' ? 'focus' : ''}`} style={pos.pay} ref={payRef} tabIndex={-1}>
+          <Payments t={t} total={due} tag={tag('payments')} notify={notify} />
+        </section>
 
-          <section className={`dcard stock ${focus === 'stock' ? 'focus' : ''}`} style={pos.stock} ref={stockRef} tabIndex={-1}>
-            <LowStock t={t} products={products} catName={catName} tag={tag('stock')} />
-          </section>
-        </div>
+        <section className={`dcard stock ${focus === 'stock' ? 'focus' : ''}`} style={pos.stock} ref={stockRef} tabIndex={-1}>
+          <LowStock t={t} products={products} catName={catName} tag={tag('stock')} />
+        </section>
       </div>
     </div>
   )
@@ -289,52 +252,87 @@ function Kpi({ icon, label, value, note, urgent, onClick }: {
 }) {
   return (
     <button className="dkpi" onClick={onClick}>
-      <span className="ic">{icon}</span>
       <span className="k">{label}</span>
+      <span className="ic">{icon}</span>
       <span className="v">{value}</span>
       <span className={`knote ${urgent ? 'urgent' : ''}`}>{urgent && <i />}{note}</span>
     </button>
   )
 }
 
-/* ---------------- Stock ---------------- */
+/* ---------------- Order pipeline ---------------- */
 
-function Dress({ hex }: { hex: string }) {
-  return (
-    <svg viewBox="0 0 40 40" className="thumb" aria-hidden="true">
-      <rect width="40" height="40" rx="10" fill="#f2f4f3" />
-      <path d="M15 8h10l2 5-3 3 6 17H10l6-17-3-3z" fill={hex} stroke="rgba(0,0,0,.18)" strokeWidth="1" />
-    </svg>
-  )
-}
-
-function LowStock({ t, products, catName, tag }: {
-  t: (s: string) => string; products: typeof PRODUCTS; catName: (id: string) => string; tag: ReactNode
-}) {
-  const [all, setAll] = useState(false)
-  const sorted = useMemo(() => [...products].sort((a, b) => available(a) / a.min - available(b) / b.min), [products])
-  const short = sorted.filter((x) => stockStatus(x) !== 'healthy')
-  const rows = all ? sorted : short
+function Pipeline({ t, tag, today, openOrders }: { t: T; tag: ReactNode; today: Order[]; openOrders: (f: OrderFilter) => void }) {
+  const [view, setView] = useState<'pipeline' | 'today'>('pipeline')
   return (
     <>
       <div className="dhead">
-        <h2>{all ? t('Stock for your categories') : t('Running low')} {tag}</h2>
-        <button className="more" onClick={() => setAll(!all)}>{all ? t('Show less') : `${t('Show all')} (${sorted.length})`}</button>
+        <h2>{t('Order pipeline')} {tag}</h2>
+        <div className="seg" role="tablist" aria-label="Orders view">
+          <button role="tab" aria-selected={view === 'pipeline'} onClick={() => setView('pipeline')}>{t('Pipeline')}</button>
+          <button role="tab" aria-selected={view === 'today'} onClick={() => setView('today')}>{t('To dispatch today')} <span className="n">{today.length}</span></button>
+        </div>
+        <button className="more" onClick={() => openOrders('all')}>{`All ${ORDERS.length}`} ›</button>
       </div>
-      <ul className="slist">
-        {rows.map((x) => {
-          const st = stockStatus(x), av = available(x)
+
+      {view === 'pipeline' ? (
+        <div className="cols">
+          {STAGES.map((s) => {
+            const list = ORDERS.filter((x) => x.stage === s.id)
+            return (
+              <div className="col" key={s.id}>
+                <button className="colhead" onClick={() => openOrders(s.id)} style={{ '--c': s.dot } as CSSProperties}>
+                  <i />{t(s.id)}<span className="n">{list.length}</span>
+                </button>
+                {list.slice(0, 3).map((x) => (
+                  <div className="pcard" key={x.id}>
+                    <Avatar name={x.shop} />
+                    <div><b>{x.shop}</b><span>{x.pcs ? `${x.pcs} pcs · ${lakh(x.amount!)}` : x.note}</span></div>
+                  </div>
+                ))}
+                {list.length > 3 && <button className="more" onClick={() => openOrders(s.id)}>+{list.length - 3} {t('more')}</button>}
+              </div>
+            )
+          })}
+        </div>
+      ) : (
+        <ul className="rows">
+          {today.map((x) => (
+            <li key={x.id} className="prow">
+              <Avatar name={x.shop} />
+              <div className="grow"><b>{x.shop}</b><span>{x.town} · #{x.id}</span></div>
+              <span className="mid">{x.pcs} pcs</span>
+              <span className="chip blue"><I.Truck size={14} />{x.dispatch === 'bus' ? 'Bus, 4 PM' : 'Courier'}</span>
+            </li>
+          ))}
+        </ul>
+      )}
+    </>
+  )
+}
+
+/* ---------------- Today ---------------- */
+
+function Today({ t }: { t: T }) {
+  const [done, setDone] = useState<string[]>([])
+  return (
+    <>
+      <div className="dhead">
+        <h2>{t('Today')}</h2>
+        <span className="meta">{done.length} / {TODAY.length} {t('done')}</span>
+      </div>
+      <ul className="rows">
+        {TODAY.map((x) => {
+          const on = done.includes(x.id)
           return (
-            <li key={x.name + x.colour}>
-              <Dress hex={x.hex} />
-              <div className="sx">
-                <b>{x.name}, {x.colour}</b>
-                <span>{catName(x.cat)} · {x.reserved} reserved</span>
-              </div>
-              <div className="sv">
-                <b>{av} {t('available')}</b>
-                <span className={`st ${st}`}>{t(st)}</span>
-              </div>
+            <li key={x.id} className={`prow ${on ? 'done' : ''}`}>
+              <span className="time">{x.time}</span>
+              <div className="grow"><b>{x.t}</b><span>{x.d}</span></div>
+              <label className="tick">
+                <input type="checkbox" checked={on} onChange={() => setDone(on ? done.filter((d) => d !== x.id) : [...done, x.id])} />
+                <span aria-hidden="true">{on && <I.Check size={13} strokeWidth={3} />}</span>
+                <span className="sr">Mark “{x.t}” done</span>
+              </label>
             </li>
           )
         })}
@@ -345,32 +343,34 @@ function LowStock({ t, products, catName, tag }: {
 
 /* ---------------- Payments ---------------- */
 
-function Payments({ t, total, tag, notify }: { t: (s: string) => string; total: number; tag: ReactNode; notify: (m: string) => void }) {
+function Payments({ t, total, tag, notify }: { t: T; total: number; tag: ReactNode; notify: (m: string) => void }) {
   const [all, setAll] = useState(false)
   const [sent, setSent] = useState<string[]>([])
   const sorted = [...PAYMENTS].sort((a, b) => a.days - b.days)
   const rows = all ? sorted : sorted.slice(0, 4)
-  const when = (d: number) => (d < 0 ? `Due ${-d} days ago` : `Due in ${d} days`)
+  const when = (d: number) => (d < 0 ? `${-d} days overdue` : `Due in ${d} days`)
   return (
     <>
       <div className="dhead">
         <h2>{t('Pending payments')} {tag}</h2>
         <span className="meta">{lakh(total)}</span>
       </div>
-      <ul className="plist">
+      <ul className="rows">
         {rows.map((x) => {
           const done = sent.includes(x.shop)
           return (
-            <li key={x.shop}>
-              <div><b>{x.shop}</b><span className={x.days < 0 ? 'late' : ''}>{x.days < 0 && <I.Alert size={13} />} {when(x.days)}</span></div>
-              <div className="pr"><b className="amt">{inr(x.amount)}</b>
+            <li key={x.shop} className="prow">
+              <div className="grow">
+                <b>{x.shop} · {inr(x.amount)}</b>
+                <span className={x.days < 0 ? 'late' : ''}>{x.days < 0 && <I.Alert size={13} />}{when(x.days)}</span>
+              </div>
               {done
                 ? <span className="reminded"><I.Check size={14} /> {t('Reminded')}</span>
-                : <a className="remind" target="_blank" rel="noreferrer"
+                : <a className="pbtn sm light" target="_blank" rel="noreferrer"
                     href={wa(`Hi ${x.shop}, a reminder from Threadora: ${inr(x.amount)} is ${x.days < 0 ? `${-x.days} days overdue` : `due in ${x.days} days`}. Please let us know when you can pay. Thank you!`)}
                     onClick={() => { setSent([...sent, x.shop]); notify(`WhatsApp reminder ready for ${x.shop}`) }}>
                     {t('Remind')}
-                  </a>}</div>
+                  </a>}
             </li>
           )
         })}
@@ -382,31 +382,50 @@ function Payments({ t, total, tag, notify }: { t: (s: string) => string; total: 
   )
 }
 
-/* ---------------- Today ---------------- */
+/* ---------------- Running low ---------------- */
 
-function Today({ t }: { t: (s: string) => string }) {
-  const [done, setDone] = useState<string[]>([])
+function Dress({ hex, big }: { hex: string; big?: boolean }) {
+  return (
+    <svg viewBox="0 0 40 40" className={big ? 'dress big' : 'dress'} aria-hidden="true">
+      <path d="M15 6h10l2.4 5.5-3.4 3.3 6.5 19.2H9.5L16 14.8l-3.4-3.3z" fill={hex} />
+      <path d="M15 6c1 2.4 2.6 3.6 5 3.6S24 8.4 25 6" fill="none" stroke="rgba(0,0,0,.25)" strokeWidth=".8" />
+      <path d="M16 14.8h8" stroke="rgba(255,255,255,.45)" strokeWidth=".8" />
+    </svg>
+  )
+}
+
+function LowStock({ t, products, catName, tag }: { t: T; products: typeof PRODUCTS; catName: (id: string) => string; tag: ReactNode }) {
+  const [all, setAll] = useState(false)
+  const sorted = useMemo(() => [...products].sort((a, b) => available(a) / a.min - available(b) / b.min), [products])
+  const short = sorted.filter((x) => stockStatus(x) !== 'healthy')
+  const [hero, ...rest] = short.length ? short : sorted
+  const list = all ? sorted.filter((x) => x !== hero) : rest.slice(0, 2)
+  const st = (x: typeof hero) => stockStatus(x)
   return (
     <>
       <div className="dhead">
-        <h2>{t('Today')}</h2>
-        <span className="meta">{done.length} / {TODAY.length} {t('done')}</span>
+        <h2>{t('Running low')} {tag}</h2>
+        <button className="more" onClick={() => setAll(!all)}>{all ? t('Show less') : `${t('Show all')} (${sorted.length})`}</button>
       </div>
-      <ul className="tlist">
-        {TODAY.map((x) => {
-          const on = done.includes(x.id)
-          return (
-            <li key={x.id} className={on ? 'done' : ''}>
-              <span className="time">{x.time}</span>
-              <div><b>{x.t}</b><span>{x.d}</span></div>
-              <label className="tick">
-                <input type="checkbox" checked={on} onChange={() => setDone(on ? done.filter((d) => d !== x.id) : [...done, x.id])} />
-                <span aria-hidden="true">{on && <I.Check size={13} strokeWidth={3} />}</span>
-                <span className="sr">Mark “{x.t}” done</span>
-              </label>
-            </li>
-          )
-        })}
+      {hero && (
+        <div className="hero">
+          <div className="stage-art"><Dress hex={hero.hex} big /></div>
+          <div className="hero-txt">
+            <span className={`chip ${st(hero)}`}>{t(st(hero))}</span>
+            <b>{hero.name}, {hero.colour}</b>
+            <span>{catName(hero.cat)} · {hero.reserved} reserved</span>
+            <p><strong>{available(hero)}</strong> / {hero.inStock} {t('available')}</p>
+          </div>
+        </div>
+      )}
+      <ul className="rows">
+        {list.map((x) => (
+          <li key={x.name + x.colour} className="prow">
+            <span className="thumb"><Dress hex={x.hex} /></span>
+            <div className="grow"><b>{x.name}, {x.colour}</b><span>{available(x)} {t('available')}</span></div>
+            <span className={`chip ${st(x)}`}>{t(st(x))}</span>
+          </li>
+        ))}
       </ul>
     </>
   )
