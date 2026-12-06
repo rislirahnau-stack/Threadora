@@ -2,8 +2,8 @@ import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNod
 import * as I from './components/Icons'
 import { CATEGORIES, OFFICE } from './App'
 import {
-  ORDERS, OPEN_STAGES, PAYMENTS, PRODUCTS, STAGES, TODAY, WEEK,
-  available, inr, lakh, stockStatus, type Stage,
+  ORDERS, OPEN_STAGES, PAYMENTS, PRODUCTS, STAGES, TODAY,
+  available, inr, lakh, stockStatus,
 } from './dashData'
 import { translate, type Lang } from './i18n'
 import { OrdersPage, type OrderFilter } from './Orders'
@@ -166,41 +166,31 @@ function Overview({ t, lang, first, picked, focus, openOrders, notify }: {
   const today = ORDERS.filter((x) => x.dispatch)
   const bus = today.filter((x) => x.dispatch === 'bus').length
   const due = PAYMENTS.reduce((s, x) => s + x.amount, 0)
-  const overdue = PAYMENTS.filter((x) => x.days < 0).length
+  const overdue = PAYMENTS.filter((x) => x.days < 0)
   const products = PRODUCTS.filter((x) => picked.includes(x.cat))
   const low = products.filter((x) => stockStatus(x) === 'low')
-  const lowCats = [...new Set(low.map((x) => CATEGORIES.find((c) => c.id === x.cat)?.t ?? x.cat))]
   const catName = (id: string) => CATEGORIES.find((c) => c.id === id)?.t ?? id
+  const ml = lang === 'ml'
 
   const jump = (el: HTMLElement | null) => {
     el?.scrollIntoView({ behavior: 'smooth', block: 'center' })
     el?.focus({ preventScroll: true })
   }
 
-  // The task picked during onboarding ("Your work") moves its card to the top.
-  const rowBFirst = focus === 'stock' || focus === 'payments'
-  const order = (desk: number, mobile: number) => ({ '--o': desk, '--om': mobile } as CSSProperties)
+  // Layout: row 1 = Today + Payments, row 2 = Pipeline + Running low.
+  // The task picked in onboarding ("Your work") moves its card to the top.
   const tag = (f: Focus) => (focus === f ? <span className="yw">{t('Your work')}</span> : null)
-  const pos = {
-    pipeline: order(rowBFirst ? 4 : 1, focus === 'orders' ? 0 : 3),
-    chart: order(rowBFirst ? 5 : 2, 6),
-    stock: order(rowBFirst ? (focus === 'stock' ? 1 : 2) : 3, focus === 'stock' ? 0 : 4),
-    pay: order(rowBFirst ? (focus === 'payments' ? 1 : 2) : 4, focus === 'payments' ? 0 : 2),
-    today: order(rowBFirst ? 3 : 5, 1),
-  }
-
-  const ml = lang === 'ml'
+  const ord = (desk: number, mobile: number) => ({ '--o': desk, '--om': mobile } as CSSProperties)
+  const pos = focus === 'orders' || focus === 'stock'
+    ? { pipe: ord(1, focus === 'orders' ? 0 : 3), stock: ord(2, focus === 'stock' ? 0 : 4), today: ord(3, 1), pay: ord(4, 2) }
+    : { today: ord(focus === 'payments' ? 2 : 1, 1), pay: ord(focus === 'payments' ? 1 : 2, focus === 'payments' ? 0 : 2), pipe: ord(3, 3), stock: ord(4, 4) }
 
   return (
     <div className="ov">
       <div className="hello">
         <div>
           <h1>{greet}, {first}</h1>
-          <div className="chips">
-            <span className="lbl">{t('Your area and categories')}</span>
-            <span className="chip">{OFFICE.area}</span>
-            {picked.map((c) => <span className="chip" key={c}>{catName(c)}</span>)}
-          </div>
+          <p className="sub">{OFFICE.area} · {picked.map(catName).join(', ')}</p>
         </div>
         <div className="hello-actions">
           <a className={`btn ${focus === 'catalogue' ? 'primary' : 'outline'}`} target="_blank" rel="noreferrer"
@@ -215,7 +205,7 @@ function Overview({ t, lang, first, picked, focus, openOrders, notify }: {
 
       {alert !== 'closed' && (
         <div className={`dalert ${alert === 'sent' ? 'ok' : ''}`} role={alert === 'open' ? 'alert' : 'status'}>
-          {alert === 'open' ? <I.Alert size={22} /> : <I.Check size={22} />}
+          {alert === 'open' ? <I.Alert size={20} /> : <I.Check size={20} />}
           <p>
             {alert === 'open'
               ? <><b>{t('Washing delayed.')}</b> {t('Batch K-204 is in Punjab and returns Thursday. 2 orders are affected.')}</>
@@ -227,145 +217,65 @@ function Overview({ t, lang, first, picked, focus, openOrders, notify }: {
       )}
 
       <section className="dkpis" aria-label="Summary">
-        <Kpi tone="green" icon={<I.Clipboard size={20} />} label={t('Open orders')} value={String(open.length)}
-          pill={`+5 ${t('this week')}`} note={t('across 4 stages')} onClick={() => openOrders('open')} />
-        <Kpi tone="orange" icon={<I.Wallet size={20} />} label={t('Pending payments')} value={lakh(due)}
-          pill={`${overdue} ${t('overdue')}`} pillTone="red" note={ml ? `${PAYMENTS.length} ${t('from')}` : `from ${PAYMENTS.length} shops`}
-          onClick={() => jump(payRef.current)} />
-        <Kpi tone="red" icon={<I.Box size={20} />} label={t('Low stock items')} value={String(low.length)}
-          pill={lowCats.join(', ') || '—'} pillTone="orange" note={t('below minimum')} onClick={() => jump(stockRef.current)} />
-        <Kpi tone="blue" icon={<I.Truck size={20} />} label={t('To dispatch today')} value={String(today.length)}
-          pill={`${bus} bus, ${today.length - bus} courier`} pillTone="blue" note={t('first at 4 PM')} onClick={() => openOrders('today')} />
+        <Kpi icon={<I.Clipboard size={18} />} label={t('Open orders')} value={String(open.length)}
+          note={t('across 4 stages')} onClick={() => openOrders('open')} />
+        <Kpi icon={<I.Wallet size={18} />} label={t('Pending payments')} value={lakh(due)}
+          note={ml ? `${overdue.length} ${t('overdue')}` : `${overdue.length} shops overdue`} urgent onClick={() => jump(payRef.current)} />
+        <Kpi icon={<I.Box size={18} />} label={t('Low stock items')} value={String(low.length)}
+          note={t('below minimum')} urgent={low.length > 0} onClick={() => jump(stockRef.current)} />
+        <Kpi icon={<I.Truck size={18} />} label={t('To dispatch today')} value={String(today.length)}
+          note={`${bus} bus · ${today.length - bus} courier`} onClick={() => openOrders('today')} />
       </section>
 
       <div className="dgrid">
-        {/* Order pipeline */}
-        <section className={`dcard pipe ${focus === 'orders' ? 'focus' : ''}`} style={pos.pipeline}>
-          <div className="dhead">
-            <h2>{t('Order pipeline')} {tag('orders')}</h2>
-            <span className="meta">{ml ? `${ORDERS.length} ${t('orders, enquiry to delivery')}` : `Your ${ORDERS.length} orders, enquiry to delivery`}</span>
-          </div>
-          <div className="cols">
-            {STAGES.map((s) => {
-              const list = ORDERS.filter((x) => x.stage === s.id)
-              return (
-                <div className="col" key={s.id} style={{ '--c': s.dot } as CSSProperties}>
-                  <div className="colhead"><span className="sdot" />{t(s.id)}<span className="n">{list.length}</span></div>
-                  {list.slice(0, 2).map((x) => (
-                    <div className="mini" key={x.id}>
-                      <b>{x.shop}</b>
-                      <span>{x.pcs ? `${x.pcs} pcs · ${lakh(x.amount!)}` : x.note}</span>
-                    </div>
-                  ))}
-                  {list.length > 2 && (
-                    <button className="more" onClick={() => openOrders(s.id as Stage)}>+{list.length - 2} {t('more')}</button>
-                  )}
-                </div>
-              )
-            })}
-          </div>
+        <section className="dcard today" style={pos.today}>
+          <Today t={t} />
         </section>
 
-        {/* This week */}
-        <section className="dcard week" style={pos.chart}>
-          <WeekChart t={t} />
-        </section>
-
-        {/* Stock */}
-        <section className={`dcard stock ${focus === 'stock' ? 'focus' : ''}`} style={pos.stock} ref={stockRef} tabIndex={-1}>
-          <StockTable t={t} products={products} catName={catName} tag={tag('stock')} />
-        </section>
-
-        {/* Payments */}
         <section className={`dcard pay ${focus === 'payments' ? 'focus' : ''}`} style={pos.pay} ref={payRef} tabIndex={-1}>
           <Payments t={t} total={due} tag={tag('payments')} notify={notify} />
         </section>
 
-        {/* Today */}
-        <section className="dcard today" style={pos.today}>
-          <Today t={t} />
+        <section className={`dcard pipe ${focus === 'orders' ? 'focus' : ''}`} style={pos.pipe}>
+          <div className="dhead">
+            <h2>{t('Order pipeline')} {tag('orders')}</h2>
+            <button className="more" onClick={() => openOrders('all')}>{ml ? t('Orders') : `All ${ORDERS.length} orders`} ›</button>
+          </div>
+          <ol className="stages">
+            {STAGES.map((s) => {
+              const list = ORDERS.filter((x) => x.stage === s.id)
+              const amt = list.reduce((n, x) => n + (x.amount ?? 0), 0)
+              return (
+                <li key={s.id}>
+                  <button onClick={() => openOrders(s.id)} style={{ '--c': s.dot } as CSSProperties}>
+                    <span className="sl"><i />{t(s.id)}</span>
+                    <span className="sn">{list.length}</span>
+                    <span className="ss">{amt ? lakh(amt) : 'Reply needed'}</span>
+                  </button>
+                </li>
+              )
+            })}
+          </ol>
+        </section>
+
+        <section className={`dcard stock ${focus === 'stock' ? 'focus' : ''}`} style={pos.stock} ref={stockRef} tabIndex={-1}>
+          <LowStock t={t} products={products} catName={catName} tag={tag('stock')} />
         </section>
       </div>
     </div>
   )
 }
 
-function Kpi({ tone, icon, label, value, pill, pillTone = 'green', note, onClick }: {
-  tone: string; icon: ReactNode; label: string; value: string; pill: string; pillTone?: string; note: string; onClick: () => void
+function Kpi({ icon, label, value, note, urgent, onClick }: {
+  icon: ReactNode; label: string; value: string; note: string; urgent?: boolean; onClick: () => void
 }) {
   return (
     <button className="dkpi" onClick={onClick}>
+      <span className="ic">{icon}</span>
       <span className="k">{label}</span>
-      <span className={`ic ${tone}`}>{icon}</span>
       <span className="v">{value}</span>
-      <span className="foot"><span className={`dpill ${pillTone}`}>{pill}</span><span className="knote">{note}</span></span>
+      <span className={`knote ${urgent ? 'urgent' : ''}`}>{urgent && <i />}{note}</span>
     </button>
-  )
-}
-
-/* ---------------- This week chart ---------------- */
-
-function WeekChart({ t }: { t: (s: string) => string }) {
-  const [hover, setHover] = useState<number | null>(null)
-  const max = 300, H = 170, W = 360, L = 34, B = 22
-  const T = 20, plotH = H - B - T
-  const step = (W - L) / WEEK.length
-  const bw = Math.min(16, step / 2 - 4)
-  const y = (v: number) => T + plotH - (v / max) * plotH
-  const conf = WEEK.reduce((s, d) => s + d.c, 0)
-  const sent = WEEK.reduce((s, d) => s + d.s, 0)
-  // Bar with 4px rounded top, square at the baseline
-  const bar = (x: number, v: number) => {
-    const top = y(v), base = y(0), r = Math.min(4, base - top)
-    return `M${x},${base}V${top + r}Q${x},${top} ${x + r},${top}H${x + bw - r}Q${x + bw},${top} ${x + bw},${top + r}V${base}Z`
-  }
-  return (
-    <>
-      <div className="dhead">
-        <h2>{t('This week')}</h2>
-        <div className="legend">
-          <span><i className="sw c" />{t('Confirmed')}</span>
-          <span><i className="sw s" />{t('Dispatched')}</span>
-        </div>
-      </div>
-      <p className="wsum"><b>{conf.toLocaleString('en-IN')}</b> pcs confirmed · <b>{sent.toLocaleString('en-IN')}</b> dispatched</p>
-      <div className="chart" onMouseLeave={() => setHover(null)}>
-        <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`${t('Pieces')} confirmed and dispatched each day this week. ${conf} confirmed, ${sent} dispatched.`}>
-          <text x="0" y="6" className="axt">{t('Pieces')}</text>
-          {[0, 100, 200, 300].map((v) => (
-            <g key={v}>
-              <line x1={L} x2={W} y1={y(v)} y2={y(v)} className={v ? 'grid' : 'base'} />
-              {v > 0 && <text x={L - 6} y={y(v) + 4} textAnchor="end" className="axt">{v}</text>}
-            </g>
-          ))}
-          {WEEK.map((d, i) => {
-            const cx = L + step * i + step / 2
-            return (
-              <g key={d.d} className={hover !== null && hover !== i ? 'dim' : ''}>
-                <rect x={L + step * i} y="0" width={step} height={H} fill="transparent"
-                  onMouseEnter={() => setHover(i)} onFocus={() => setHover(i)} onBlur={() => setHover(null)} tabIndex={0}
-                  aria-label={`${d.d}: ${d.c} confirmed, ${d.s} dispatched`} />
-                <path d={bar(cx - bw - 1, d.c)} className="bc" />
-                <path d={bar(cx + 1, d.s)} className="bs" />
-                <text x={cx} y={H - 4} textAnchor="middle" className="axt">{d.d}</text>
-              </g>
-            )
-          })}
-        </svg>
-        {hover !== null && (
-          <div className="tip" style={{ left: `${((L + step * hover + step / 2) / W) * 100}%` }}>
-            <b>{WEEK[hover].d}</b>
-            <span><i className="sw c" />{WEEK[hover].c} {t('Confirmed').toLowerCase()}</span>
-            <span><i className="sw s" />{WEEK[hover].s} {t('Dispatched').toLowerCase()}</span>
-          </div>
-        )}
-      </div>
-      <table className="sr">
-        <caption>Pieces this week</caption>
-        <thead><tr><th>Day</th><th>Confirmed</th><th>Dispatched</th></tr></thead>
-        <tbody>{WEEK.map((d) => <tr key={d.d}><td>{d.d}</td><td>{d.c}</td><td>{d.s}</td></tr>)}</tbody>
-      </table>
-    </>
   )
 }
 
@@ -380,47 +290,37 @@ function Dress({ hex }: { hex: string }) {
   )
 }
 
-function StockTable({ t, products, catName, tag }: {
+function LowStock({ t, products, catName, tag }: {
   t: (s: string) => string; products: typeof PRODUCTS; catName: (id: string) => string; tag: ReactNode
 }) {
   const [all, setAll] = useState(false)
   const sorted = useMemo(() => [...products].sort((a, b) => available(a) / a.min - available(b) / b.min), [products])
-  const rows = all ? sorted : sorted.slice(0, 4)
+  const short = sorted.filter((x) => stockStatus(x) !== 'healthy')
+  const rows = all ? sorted : short
   return (
     <>
       <div className="dhead">
-        <h2>{t('Stock for your categories')} {tag}</h2>
-        <span className="meta">{t('Lowest available first')}</span>
-      </div>
-      <table className="stbl">
-        <thead>
-          <tr><th>{t('Product')}</th><th>{t('In stock')}</th><th>{t('Reserved')}</th><th>{t('Available')}</th><th><span className="sr">Status</span></th></tr>
-        </thead>
-        <tbody>
-          {rows.map((x) => {
-            const st = stockStatus(x), av = available(x)
-            return (
-              <tr key={x.name + x.colour}>
-                <td>
-                  <div className="prod"><Dress hex={x.hex} />
-                    <div><b>{x.name}, {x.colour}</b><span>{catName(x.cat)} · min {x.min}</span></div>
-                  </div>
-                </td>
-                <td data-l={t('In stock')}>{x.inStock}</td>
-                <td data-l={t('Reserved')}>{x.reserved}</td>
-                <td data-l={t('Available')}>
-                  <b className="av">{av} pcs</b>
-                  <span className={`bar ${st}`}><span style={{ width: `${Math.max(4, (av / x.inStock) * 100)}%` }} /></span>
-                </td>
-                <td><span className={`dpill ${st === 'low' ? 'red' : st === 'watch' ? 'orange' : 'green'}`}>{t(st)}</span></td>
-              </tr>
-            )
-          })}
-        </tbody>
-      </table>
-      {sorted.length > 4 && (
+        <h2>{all ? t('Stock for your categories') : t('Running low')} {tag}</h2>
         <button className="more" onClick={() => setAll(!all)}>{all ? t('Show less') : `${t('Show all')} (${sorted.length})`}</button>
-      )}
+      </div>
+      <ul className="slist">
+        {rows.map((x) => {
+          const st = stockStatus(x), av = available(x)
+          return (
+            <li key={x.name + x.colour}>
+              <Dress hex={x.hex} />
+              <div className="sx">
+                <b>{x.name}, {x.colour}</b>
+                <span>{catName(x.cat)} · {x.reserved} reserved</span>
+              </div>
+              <div className="sv">
+                <b>{av} {t('available')}</b>
+                <span className={`st ${st}`}>{t(st)}</span>
+              </div>
+            </li>
+          )
+        })}
+      </ul>
     </>
   )
 }

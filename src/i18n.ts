@@ -65,6 +65,8 @@ const ML: Record<string, string> = {
   'Chat with office': 'ഓഫീസുമായി ചാറ്റ്',
   'Your work': 'നിങ്ങളുടെ ജോലി',
   'Notifications': 'അറിയിപ്പുകൾ',
+  'Running low': 'സ്റ്റോക്ക് കുറയുന്നവ',
+  'available': 'ലഭ്യം',
 }
 
 export const translate = (lang: Lang) => (s: string) => (lang === 'ml' ? ML[s] ?? s : s)
