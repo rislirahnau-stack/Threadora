@@ -41,6 +41,10 @@ drop trigger if exists on_auth_user_created on auth.users;
 create trigger on_auth_user_created after insert on auth.users
 for each row execute function public.handle_new_user();
 
+-- Let the app (signed-in users) reach the table through the Data API; RLS below still limits rows
+grant usage on schema public to anon, authenticated;
+grant select, insert, update on public.profiles to authenticated;
+
 -- 4. Row Level Security: staff can only see / edit their own row
 alter table public.profiles enable row level security;
 
