@@ -405,7 +405,7 @@ function EmailScreen({ email, onSent }: { email: string; onSent: (e: string) => 
   }
 
   return (
-    <Panel title="Enter your email" lead="We'll send a 6-digit code to your email to check it's you.">
+    <Panel title="Enter your email" lead={hasSupabase ? "We'll email you a login link to check it's you." : "We'll send a 6-digit code to your email to check it's you."}>
       <form className="card" onSubmit={submit} noValidate>
         <div className="field">
           <label className="label" htmlFor="email">Email address</label>
@@ -419,8 +419,8 @@ function EmailScreen({ email, onSent }: { email: string; onSent: (e: string) => 
             ? <p id="email-help" className="helper err"><I.Alert size={14} /> {error}</p>
             : <p id="email-help" className="helper">Use the email the office has saved for you.</p>}
         </div>
-        <Btn type="submit" className="primary block" style={{ marginTop: 18 }} disabled={!value.trim()} loading={busy} loadingText="Sending code…">
-          Send code
+        <Btn type="submit" className="primary block" style={{ marginTop: 18 }} disabled={!value.trim()} loading={busy} loadingText="Sending…">
+          {hasSupabase ? 'Send login link' : 'Send code'}
         </Btn>
       </form>
       <p className="below">

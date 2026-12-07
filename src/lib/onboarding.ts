@@ -25,7 +25,7 @@ export function friendly(e: unknown): string {
   const m = (e as { message?: string })?.message?.toLowerCase() ?? ''
   if (m.includes('expired')) return 'That code has expired. Get a new code to try again.'
   if (m.includes('invalid') || m.includes('token')) return 'That code is wrong. Check the email and try again.'
-  if (m.includes('rate') || m.includes('too many')) return 'Too many tries. Wait a minute and try again.'
+  if (m.includes('rate') || m.includes('too many') || m.includes('seconds')) return 'An email was sent just now. Open that email and tap Log In, or wait a few minutes and try again.'
   if (m.includes('fetch') || m.includes('network')) return 'No internet. Check your connection and try again.'
   return 'Something went wrong. Try again.'
 }
