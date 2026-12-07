@@ -1,60 +1,61 @@
 import { useEffect, useState } from 'react'
 
 const LOOKS = [
-  { src: '/ai/design-a.jpg', name: 'Satin halter gown', tag: 'Gowns' },
-  { src: '/ai/ethnic-a.jpg', name: 'Maroon anarkali', tag: 'Ethnic' },
-  { src: '/ai/kurti-b.jpg', name: 'Blue print kurti', tag: 'Kurtis' },
-  { src: '/ai/kids-a.jpg', name: 'Sunny party frock', tag: 'Kids' },
-  { src: '/ai/ethnic-c.jpg', name: 'Kasavu flare gown', tag: 'Ethnic' },
-  { src: '/ai/new-c.jpg', name: 'Midnight slip dress', tag: 'New in' },
-  { src: '/ai/kurti-c.jpg', name: 'Mint block kurti', tag: 'Kurtis' },
-  { src: '/ai/ethnic-d.jpg', name: 'Royal blue anarkali', tag: 'Ethnic' },
+  '/ai/design-a.jpg', '/ai/ethnic-a.jpg', '/ai/kurti-b.jpg', '/ai/kids-a.jpg',
+  '/ai/ethnic-c.jpg', '/ai/new-c.jpg', '/ai/kurti-c.jpg', '/ai/ethnic-d.jpg',
 ]
 const N = LOOKS.length
 export const SPLASH_MS = 3200
-const STEP_MS = 560
+const STEP_MS = 650
+const STATUS = [
+  [0, 'Opening your catalogue'],
+  [35, 'Checking live stock'],
+  [65, 'Syncing orders & payments'],
+  [92, 'Almost ready'],
+] as const
 
-/** Runway loader: looks line up in depth and walk to the front one by one. */
+/** Loader: dresses rotate through the centre while progress fills underneath. */
 export default function Splash() {
   const [front, setFront] = useState(0)
+  const [pct, setPct] = useState(0)
 
   useEffect(() => {
-    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return
-    const t = window.setInterval(() => setFront(f => (f + 1) % N), STEP_MS)
-    return () => clearInterval(t)
+    const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+    const step = reduce ? undefined : window.setInterval(() => setFront(f => (f + 1) % N), STEP_MS)
+    const start = performance.now()
+    let raf = 0
+    const tick = (t: number) => {
+      const x = Math.min(1, (t - start) / (SPLASH_MS - 250))
+      setPct(Math.round(100 * (1 - Math.pow(1 - x, 2.2)))) // ease-out
+      if (x < 1) raf = requestAnimationFrame(tick)
+    }
+    raf = requestAnimationFrame(tick)
+    return () => { clearInterval(step); cancelAnimationFrame(raf) }
   }, [])
 
-  const look = LOOKS[front]
+  const status = [...STATUS].reverse().find(([p]) => pct >= p)![1]
+
   return (
-    <div className="runway" role="status" aria-label="Loading Threadora">
-      <header className="rw-top">
-        <div className="logo">Threadora<span className="dot">.</span></div>
-        <span className="rw-season">Collection · 2026</span>
-      </header>
-
-      <div className="rw-stage" aria-hidden="true">
-        {LOOKS.map((l, i) => {
-          const slot = (i - front + N) % N // 0 = front, 1..4 = queue, N-1 = just walked off
-          return <img key={l.src} src={l.src} alt="" className={`rw-look s${slot >= 5 ? (slot === N - 1 ? 'x' : 'h') : slot}`} />
+    <div className="loader" role="status" aria-live="polite" aria-label={`Loading Threadora, ${pct}%`}>
+      <div className="ld-stage" aria-hidden="true">
+        {LOOKS.map((src, i) => {
+          let d = (i - front + N) % N
+          if (d > N / 2) d -= N // -3..4 → relative position
+          const cls = d === 0 ? 'c' : d === 1 ? 'r1' : d === -1 ? 'l1' : d === 2 ? 'r2' : d === -2 ? 'l2' : d > 0 ? 'rh' : 'lh'
+          return <img key={src} src={src} alt="" className={`ld-look ${cls}`} />
         })}
-        <div className="rw-floor" />
+        <div className="ld-floor" />
       </div>
 
-      <div className="rw-caption" key={front}>
-        <span className="rw-chip">{look.tag}</span>
-        <span className="rw-name">{look.name}</span>
-      </div>
+      <div className="logo xl ld-logo">Threadora<span className="dot">.</span></div>
 
-      <footer className="rw-foot">
-        <div className="rw-look-no">
-          <span>Look</span>
-          <span className="rw-num" key={front}>{String(front + 1).padStart(2, '0')}</span>
+      <div className="ld-progress">
+        <div className="ld-row">
+          <span className="ld-status" key={status}>{status}…</span>
+          <span className="ld-pct">{pct}%</span>
         </div>
-        <div className="rw-load">
-          <p>Sell from one connected place</p>
-          <div className="rw-bar"><span /></div>
-        </div>
-      </footer>
+        <div className="ld-bar"><span style={{ width: `${pct}%` }} /></div>
+      </div>
     </div>
   )
 }
