@@ -104,18 +104,18 @@ function Spool({ x, y, z, color, delay }: { x: number; y: number; z: number; col
 function Scene() {
   const hub = { x: 4.3, y: 4.3, w: 3.4, d: 3.4, h: 2.3 }
   const shops: ShopT[] = [
-    { x: .4, y: .4, roof: C.amber, roofD: C.amberD, stripe: C.amber },
+    { x: .4, y: .4, roof: '#3d73b8', roofD: '#2b5690', stripe: '#3d73b8' },
     { x: 9, y: .8, roof: C.green, roofD: C.deep, stripe: C.green },
     { x: .8, y: 9, roof: C.plum, roofD: '#6b3f85', stripe: C.plum },
     { x: 9, y: 9, roof: C.gold, roofD: '#b8860b', stripe: C.gold },
   ]
-  const spools: [number, number, string][] = [[5.1, 5.1, C.amber], [6.9, 5.1, C.green], [5.1, 6.9, C.plum], [6.9, 6.9, C.gold]]
+  const spools: [number, number, string][] = [[5.1, 5.1, '#3d73b8'], [6.9, 5.1, C.green], [5.1, 6.9, C.plum], [6.9, 6.9, C.gold]]
   const threads = shops.map((s, i) => {
     const [sx, sy0] = pt(spools[i][0], spools[i][1], hub.h)
     const sy = sy0 - 20
-    const [ex, ey] = i === 0 ? pt(s.x + SW + .08, s.y + SD / 2, SH + SR) : shopPeak(s)
+    const [ex, ey] = i === 0 ? pt(s.x + SW, s.y + SD * .55, SH * .75) : shopPeak(s)
     // side shops arc up and over; back/front shops swing out sideways so threads don't cross the hub
-    const bend = [[40, -60], [0, -70], [0, -70], [150, 20]][i]
+    const bend = [[45, -35], [0, -70], [0, -70], [150, 20]][i]
     const cx = (sx + ex) / 2 + bend[0], cy = Math.min(sy, ey) + bend[1]
     return { d: `M${sx.toFixed(1)} ${sy.toFixed(1)} Q${cx.toFixed(1)} ${cy.toFixed(1)} ${ex.toFixed(1)} ${ey.toFixed(1)}`, color: spools[i][2] }
   })
@@ -134,8 +134,17 @@ function Scene() {
       <g className="op-float">
         {/* island */}
         <Pop delay={0}>
-          <IsoBox x={0} y={0} z={-1} w={12} d={12} h={1} top="#e3f1e8" left="#9cc9ae" right="#77ad8e" />
-          <polygon points={poly([[.25, .25], [11.75, .25], [11.75, 11.75], [.25, 11.75]])} fill="none" stroke="#ffffff" strokeOpacity=".7" strokeDasharray="6 5" />
+          <IsoBox x={.35} y={.35} z={-2} w={11.3} d={11.3} h={1} top="#c7a27a" left="#c9a57e" right="#a9865f" />
+          <IsoBox x={0} y={0} z={-1} w={12} d={12} h={1} top="#dff0e5" left="#9cc9ae" right="#77ad8e" />
+          <polygon points={poly([[0, 12, -.2], [12, 12, -.2], [12, 12, 0], [0, 12, 0]])} fill="#b9ddc7" />
+          <polygon points={poly([[12, 0, -.2], [12, 12, -.2], [12, 12, 0], [12, 0, 0]])} fill="#8fc0a2" />
+          {/* paved ring road around the hub + spokes to every shop */}
+          <polygon points={poly([[2.9, 2.9], [9.1, 2.9], [9.1, 9.1], [2.9, 9.1]])} fill="#f4efe4" />
+          <polygon points={poly([[3.7, 3.7], [8.3, 3.7], [8.3, 8.3], [3.7, 8.3]])} fill="#e9f5ed" />
+          {([[1.6, 2.9, 2.6, 1.6], [9.1, 1.9, 10.4, 2.6], [1.9, 9.1, 2.6, 10.4], [9.1, 9.1, 10.2, 10.2]] as const).map(([x0, y0, x1, y1], i) => (
+            <polygon key={i} points={poly([[x0, y0], [x1, y0], [x1, y1], [x0, y1]])} fill="#f4efe4" />
+          ))}
+          {[0, 1, 2, 3, 4, 5, 6, 7].map((i) => <polygon key={i} points={poly([[3.2 + i * .75, 3.25], [3.55 + i * .75, 3.25], [3.55 + i * .75, 3.35], [3.2 + i * .75, 3.35]])} fill="#e2d8c4" />)}
         </Pop>
 
         <Shop {...shops[0]} delay={.35} />
@@ -152,6 +161,8 @@ function Scene() {
             <polygon key={i} points={frontQuad(hub.y + hub.d, hub.x + .55 + i * .9, hub.x + 1.2 + i * .9, 1.05, 1.55)} fill="#bfe0f0" />
           ))}
           <polygon points={frontQuad(hub.y + hub.d, hub.x + 1.35, hub.x + 2.05, 0, .75)} fill={C.green} />
+          <polygon points={frontQuad(hub.y + hub.d, hub.x, hub.x + hub.w, hub.h - .12, hub.h)} fill={C.green} />
+          <polygon points={sideQuad(hub.x + hub.w, hub.y, hub.y + hub.d, hub.h - .12, hub.h)} fill={C.deep} />
           <polygon points={sideQuad(hub.x + hub.w, hub.y + .35, hub.y + hub.d - .35, .9, 1.7)} fill={C.green} />
           {[0, 1, 2].map((i) => (
             <polygon key={i} points={sideQuad(hub.x + hub.w, hub.y + .55 + i * .9, hub.y + 1.2 + i * .9, 1.05, 1.55)} fill="#d7eee2" />
@@ -168,16 +179,30 @@ function Scene() {
         {/* threads: hub spools → every shop */}
         {threads.map((t, i) => (
           <g key={i}>
-            <path d={t.d} fill="none" stroke={t.color} strokeWidth="2.4" strokeLinecap="round" pathLength={1}
+            <path d={t.d} fill="none" stroke={t.color} strokeWidth="2.2" strokeLinecap="round" strokeDasharray="1" pathLength={1}
               className="op-thread" style={{ animationDelay: `${1 + i * .15}s` }} />
             {[0, .55].map((off) => (
-              <circle key={off} r="5" fill="#fff" stroke={t.color} strokeWidth="2.5" opacity="0">
+              <circle key={off} r="4.5" fill={t.color} stroke="#fff" strokeWidth="2" opacity="0">
                 <animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.1;.85;1" dur="1.4s" begin={`${1.7 + i * .15 + off}s`} repeatCount="indefinite" />
                 <animateMotion dur="1.4s" begin={`${1.7 + i * .15 + off}s`} repeatCount="indefinite" path={t.d} />
               </circle>
             ))}
           </g>
         ))}
+        {/* each shop gets a ✓ once its thread arrives */}
+        {shops.map((sh, i) => {
+          const [bx, by] = pt(sh.x + SW + .1, sh.y + SD / 2, SH + SR * .5)
+          return (
+            <g key={i} transform={`translate(${(bx + 6).toFixed(1)} ${(by - 22).toFixed(1)})`}>
+              <g className="op-badge" style={{ animationDelay: `${1.65 + i * .15}s` }}>
+                <path d="M0 9 L-4 4 H4 Z" fill="#fff" />
+                <circle r="11" fill="#fff" />
+                <circle r="8" fill={threads[i].color} />
+                <path d="M-3.6 .2 L-1 2.8 L3.8 -2.4" fill="none" stroke="#fff" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+              </g>
+            </g>
+          )
+        })}
       </g>
     </svg>
   )
@@ -189,6 +214,7 @@ export default function Opening({ name }: { name: string }) {
   const first = name.trim().split(/\s+/)[0]
   return (
     <div className="op" role="status" aria-label="Opening your sales desk">
+      <div className="op-cloud c1" /><div className="op-cloud c2" /><div className="op-cloud c3" />
       <Scene />
       <div className="op-copy">
         <p className="op-hi">{first ? `Hi ${first} 👋` : 'Hi there 👋'}</p>
