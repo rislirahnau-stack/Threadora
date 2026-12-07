@@ -1,13 +1,13 @@
 import { useEffect, useState } from 'react'
 
-export const SPLASH_MS = 3000
+export const SPLASH_MS = 3400
 const IMGS = ['design-a', 'ethnic-a', 'kurti-b', 'new-c', 'ethnic-c', 'kids-a', 'kurti-c', 'ethnic-d', 'design-c'].map((n) => `/ai/${n}.jpg`)
 const STATUS: [number, string][] = [[0, 'Opening your sales desk'], [40, 'Checking live stock'], [75, 'Syncing orders'], [96, 'Ready']]
 
-type Variant = 'a' | 'b' | 'c'
+type Variant = 'a' | 'b' | 'c' | 'd'
 const variant = (): Variant => {
   const v = new URLSearchParams(window.location.search).get('loader')
-  return v === 'b' || v === 'c' ? v : 'a'
+  return v === 'a' || v === 'b' || v === 'c' ? v : 'd'
 }
 
 /** 0 → 100 over the splash, eased; plus a flag for the exit wipe. */
@@ -38,6 +38,65 @@ export default function Splash() {
   const v = variant()
   const label = `Loading Threadora, ${pct}%`
   const imgIdx = Math.min(IMGS.length - 1, Math.floor(pct / (100 / IMGS.length)))
+
+  if (v === 'd') {
+    // Illustrated: the shop shutter rolls up, dresses slide onto the rack, the sign pops on
+    const G = '#1F7A4D', D = '#14402F', O = '#DE8A19', Y = '#E3A80F', S = '#9DB8A8', F = '#D8E3DC'
+    const dresses = [
+      { x: 74, c: O, d: 'M-9 6h18l6 52h-30z' },
+      { x: 100, c: G, d: 'M-11 4h22l5 40h-32z' },
+      { x: 126, c: D, d: 'M-10 6h20l8 58h-36z' },
+      { x: 152, c: S, d: 'M-9 6h18l7 36h-32z' },
+      { x: 176, c: Y, d: 'M-8 6h16l5 46h-26z' },
+    ]
+    return (
+      <div className={`ldd ${leaving ? 'out' : ''}`} role="status" aria-label={label}>
+        <svg className="ldd-art" viewBox="0 0 240 182" aria-hidden="true">
+          <defs><clipPath id="ldd-door"><rect x="46" y="78" width="148" height="88" /></clipPath></defs>
+          <ellipse cx="120" cy="172" rx="104" ry="4" fill={F} className="ldd-shadow" />
+          <g className="ldd-shop">
+            <rect x="30" y="58" width="180" height="110" fill="#EEF1EF" />
+            <rect x="46" y="78" width="148" height="88" fill="#fff" />
+            <rect x="54" y="88" width="132" height="4" rx="2" fill={D} />
+            <path d="M60 92l-4 74M180 92l4 74" stroke={D} strokeWidth="3" strokeLinecap="round" />
+            {dresses.map((g, i) => (
+              <g key={i} className="ldd-slide" style={{ animationDelay: `${0.85 + i * 0.18}s` }}>
+                <g transform={`translate(${g.x} 90)`}>
+                  <g className="ldd-swing" style={{ animationDelay: `${1.2 + i * 0.18}s` }}>
+                    <path d="M0 0v6" stroke={D} strokeWidth="1.6" />
+                    <path d={g.d} fill={g.c} />
+                  </g>
+                </g>
+              </g>
+            ))}
+            <g clipPath="url(#ldd-door)">
+              <g className="ldd-shutter">
+                <rect x="46" y="78" width="148" height="88" fill={S} />
+                {Array.from({ length: 11 }, (_, i) => <rect key={i} x="46" y={82 + i * 8} width="148" height="1.6" fill="#86a493" />)}
+                <rect x="112" y="158" width="16" height="4" rx="2" fill={D} />
+              </g>
+            </g>
+            <path d="M20 36h200l10 24H10z" fill={D} />
+            {[0, 1, 2, 3, 4, 5, 6, 7, 8].map((i) => <path key={i} d={`M${30 + i * 21} 36h10l-2 24h-10z`} fill="#fff" />)}
+            <path d="M10 60c0 6 6 8 11 8s11-2 11-8c0 6 6 8 11 8s11-2 11-8c0 6 6 8 11 8s11-2 11-8c0 6 6 8 11 8s11-2 11-8c0 6 6 8 11 8s11-2 11-8c0 6 6 8 11 8s11-2 11-8c0 6 6 8 11 8s11-2 11-8c0 6 6 8 11 8s11-2 11-8c0 6 6 8 11 8s11-2 11-8c0 6 6 8 11 8s11-2 11-8z" fill={D} />
+            <rect x="22" y="166" width="196" height="4" rx="2" fill={S} />
+          </g>
+          <g className="ldd-sign">
+            <rect x="72" y="8" width="96" height="22" rx="11" fill={O} />
+            <text x="120" y="23.5" textAnchor="middle" fontSize="12" fontWeight="800" fill="#fff" fontFamily="Manrope, sans-serif">Threadora.</text>
+          </g>
+          <g className="ldd-spark" fill={Y}>
+            <path d="M58 14l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" />
+            <path d="M184 20l1.5 3.5 3.5 1.5-3.5 1.5-1.5 3.5-1.5-3.5-3.5-1.5 3.5-1.5z" />
+          </g>
+        </svg>
+        <div className="ldd-meta">
+          <div className="ldd-bar"><span style={{ width: `${pct}%` }} /></div>
+          <div className="ldd-row"><span>{statusFor(pct)}</span><b>{pct}%</b></div>
+        </div>
+      </div>
+    )
+  }
 
   if (v === 'b') {
     // Card stack: dress photos drop onto a pile, giant counter
