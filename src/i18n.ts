@@ -32,6 +32,7 @@ const ML: Record<string, string> = {
   'overdue': 'കുടിശ്ശിക',
   'from': 'ഷോപ്പുകൾ',
   'below minimum': 'മിനിമത്തിന് താഴെ',
+  'waiting for a reply': 'മറുപടി കാത്തിരിക്കുന്നു',
   'first at 4 PM': 'ആദ്യം 4 PM',
   'Order pipeline': 'ഓർഡർ പൈപ്പ്‌ലൈൻ',
   'orders, enquiry to delivery': 'ഓർഡറുകൾ, അന്വേഷണം മുതൽ ഡെലിവറി വരെ',

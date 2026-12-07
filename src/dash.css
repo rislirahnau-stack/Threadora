@@ -37,7 +37,7 @@
 .dsearch:focus-within { box-shadow: inset 0 0 0 2px var(--green); }
 .dsearch input { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; font-size: 14px; color: var(--ink); }
 .lang { display: flex; padding: 4px; background: var(--card); border-radius: var(--r-pill); box-shadow: inset 0 0 0 1px var(--line); }
-.lang button { height: 34px; min-width: 40px; padding: 0 10px; border: 0; border-radius: var(--r-pill); background: transparent; font-size: 13px; font-weight: 600; color: var(--ink-2); }
+.lang button { height: 36px; min-width: 40px; padding: 0 10px; border: 0; border-radius: var(--r-pill); background: transparent; font-size: 13px; font-weight: 600; color: var(--ink-2); }
 .lang button[aria-pressed='true'] { background: var(--inset); color: var(--ink); box-shadow: inset 0 0 0 1px var(--line); }
 .bellwrap { position: relative; }
 .pop { position: absolute; right: 0; top: 54px; z-index: 30; width: 300px; background: var(--card); border-radius: 20px; padding: 16px 18px; box-shadow: 0 16px 40px rgba(17, 24, 20, 0.16); display: grid; gap: 10px; font-size: 13px; animation: fadeUp 0.15s ease; }
@@ -111,6 +111,7 @@
 
 /* Pill rows */
 .rows { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.dcard.stock .rows { margin-top: auto; }
 .prow { display: flex; align-items: center; gap: 12px; min-height: 60px; padding: 8px 8px 8px 12px; background: var(--inset); border-radius: 20px; }
 .prow .grow { flex: 1; min-width: 0; display: grid; }
 .prow b { font-size: 14.5px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

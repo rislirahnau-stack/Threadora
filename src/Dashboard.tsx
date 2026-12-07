@@ -169,7 +169,7 @@ function Overview({ t, lang, first, picked, focus, openOrders, notify }: {
   const due = PAYMENTS.reduce((s, x) => s + x.amount, 0)
   const overdue = PAYMENTS.filter((x) => x.days < 0)
   const products = PRODUCTS.filter((x) => picked.includes(x.cat))
-  const low = products.filter((x) => stockStatus(x) === 'low')
+  const enquiries = ORDERS.filter((x) => x.stage === 'enquiry')
   const catName = (id: string) => CATEGORIES.find((c) => c.id === id)?.t ?? id
 
   const jump = (el: HTMLElement | null) => {
@@ -223,8 +223,8 @@ function Overview({ t, lang, first, picked, focus, openOrders, notify }: {
           note={t('across 4 stages')} onClick={() => openOrders('open')} />
         <Kpi icon={<I.Wallet size={17} />} label={t('Pending payments')} value={lakh(due)}
           note={ml ? `${overdue.length} ${t('overdue')}` : `${overdue.length} shops overdue`} urgent onClick={() => jump(payRef.current)} />
-        <Kpi icon={<I.Box size={17} />} label={t('Low stock items')} value={String(low.length)}
-          note={t('below minimum')} urgent={low.length > 0} onClick={() => jump(stockRef.current)} />
+        <Kpi icon={<I.Message size={17} />} label={t('Enquiries')} value={String(enquiries.length)}
+          note={t('waiting for a reply')} urgent={enquiries.length > 0} onClick={() => openOrders('enquiry')} />
         <Kpi icon={<I.Truck size={17} />} label={t('To dispatch today')} value={String(today.length)}
           note={`${bus} bus · ${today.length - bus} courier`} onClick={() => openOrders('today')} />
       </section>
