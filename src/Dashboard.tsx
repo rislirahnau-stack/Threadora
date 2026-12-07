@@ -7,9 +7,10 @@ import {
 } from './dashData'
 import { translate, type Lang } from './i18n'
 import { OrdersPage, type OrderFilter } from './Orders'
+import { AiStudio } from './AiStudio'
 import './dash.css'
 
-type Page = 'overview' | 'enquiries' | 'catalogue' | 'stock' | 'orders' | 'payments' | 'dispatch' | 'shops'
+type Page = 'overview' | 'enquiries' | 'catalogue' | 'ai' | 'stock' | 'orders' | 'payments' | 'dispatch' | 'shops'
 type Focus = 'orders' | 'stock' | 'payments' | 'catalogue' | null
 type T = (s: string) => string
 
@@ -19,6 +20,7 @@ const NAV: { id: Page; label: string; badge?: number }[] = [
   { id: 'orders', label: 'Orders', badge: ORDERS.filter((x) => OPEN_STAGES.includes(x.stage)).length },
   { id: 'stock', label: 'Stock' },
   { id: 'catalogue', label: 'Catalogue' },
+  { id: 'ai', label: 'AI Design' },
   { id: 'payments', label: 'Payments' },
   { id: 'dispatch', label: 'Dispatch' },
   { id: 'shops', label: 'Shops' },
@@ -64,7 +66,7 @@ export function Dashboard({ name, photo, cats, task }: { name: string; photo: st
         <nav className="pnav" aria-label="Main">
           {NAV.map((n) => (
             <button key={n.id} className={page === n.id ? 'on' : ''} aria-current={page === n.id ? 'page' : undefined} onClick={() => go(n.id)}>
-              {t(n.label)}{n.badge ? <span className="badge">{n.badge}</span> : null}
+              {n.id === 'ai' && <I.Sparkles size={15} />}{t(n.label)}{n.badge ? <span className="badge">{n.badge}</span> : null}
             </button>
           ))}
         </nav>
@@ -98,13 +100,14 @@ export function Dashboard({ name, photo, cats, task }: { name: string; photo: st
 
       <main className="main">
         {page === 'overview' && (
-          <Overview t={t} lang={lang} first={first} picked={picked} focus={task ?? null} openOrders={openOrders} notify={setToast} />
+          <Overview t={t} lang={lang} first={first} picked={picked} focus={task ?? null} openOrders={openOrders} notify={setToast} openAI={() => go('ai')} />
         )}
         {page === 'orders' && (
           <OrdersPage filter={filter} setFilter={setFilter} query={query} setQuery={setQuery} t={t}
             onBack={() => { setQuery(''); setPage('overview') }} />
         )}
-        {page !== 'overview' && page !== 'orders' && (
+        {page === 'ai' && <AiStudio t={t} picked={picked} notify={setToast} />}
+        {page !== 'overview' && page !== 'orders' && page !== 'ai' && (
           <section className="soon">
             <h1>{t(NAV.find((n) => n.id === page)!.label)}</h1>
             <p>This page is being designed next. Overview and Orders work today.</p>
@@ -148,9 +151,9 @@ function Bell({ t }: { t: T }) {
 
 /* ---------------- Overview ---------------- */
 
-function Overview({ t, lang, first, picked, focus, openOrders, notify }: {
+function Overview({ t, lang, first, picked, focus, openOrders, notify, openAI }: {
   t: T; lang: Lang; first: string; picked: string[]; focus: Focus
-  openOrders: (f: OrderFilter) => void; notify: (m: string) => void
+  openOrders: (f: OrderFilter) => void; notify: (m: string) => void; openAI: () => void
 }) {
   const [alert, setAlert] = useState<'open' | 'sent' | 'closed'>('open')
   const stockRef = useRef<HTMLElement>(null)
@@ -192,6 +195,7 @@ function Overview({ t, lang, first, picked, focus, openOrders, notify }: {
           <h1>{greet}, {first}</h1>
         </div>
         <div className="hello-actions">
+          <button className="pbtn light" onClick={openAI}><I.Sparkles size={16} className="spark-g" /> {t('AI design')}</button>
           <a className={`pbtn ${focus === 'catalogue' ? 'dark' : 'light'}`} target="_blank" rel="noreferrer"
             href={wa(`New ${picked.map(catName).join(', ')} stock is in. See the Threadora wholesale catalogue and prices.`)}>
             <I.Share size={16} /> {t('Share catalogue')}

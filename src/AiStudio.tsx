@@ -1,0 +1,243 @@
+import { useEffect, useMemo, useState } from 'react'
+import * as I from './components/Icons'
+import { CATEGORIES } from './App'
+import { ORDERS } from './dashData'
+import './ai.css'
+
+// AI Design Studio (demo). The staff describe a buyer's idea, get 4 designs,
+// share them on WhatsApp, and turn the one the buyer likes into an order.
+// Images are fixed samples until a real image model is connected.
+
+type T = (s: string) => string
+type DState = 'new' | 'shared' | 'liked' | 'ordered'
+type Design = { id: string; name: string; detail: string; img: string; state: DState; sharedAt?: string; orderId?: string }
+
+const SAMPLES = [
+  { id: 'a', name: 'Design A', detail: 'Halter neck · satin · mint green', img: '/ai/design-a.jpg' },
+  { id: 'b', name: 'Design B', detail: 'Halter, draped waist · satin', img: '/ai/design-b.jpg' },
+  { id: 'c', name: 'Design C', detail: 'Cowl neck · satin · sage', img: '/ai/design-c.jpg' },
+  { id: 'd', name: 'Design D', detail: 'Halter with side slit · satin', img: '/ai/design-d.jpg' },
+]
+const IDEAS: { label: string; text: string; cat?: string }[] = [
+  { label: 'Party gown', text: 'Mint green satin gown with a halter neck, floor length, for wedding parties. Simple, no heavy work. Sizes M to XXL.', cat: 'gowns' },
+  { label: 'Office kurti', text: 'Straight cotton kurti for office wear, pastel colours, small block print, 3/4 sleeves, with pockets. Sizes S to XXL.', cat: 'kurtis' },
+  { label: 'Kids frock', text: 'Cotton frock for girls 3 to 8 years, bright floral print, puff sleeves, comfortable for daily wear.', cat: 'kids' },
+  { label: 'Last order, new colour', text: 'Same design as the last order, but in new colours for the season. Keep the same sizes and fabric.' },
+  { label: 'Festival collection', text: 'Festival wear for Onam and Eid: rich colours, light zari work, comfortable fabric, sizes M to XXL.', cat: 'ethnic' },
+]
+const FABRICS = ['Satin', 'Cotton', 'Rayon', 'Georgette', 'Net', 'Chiffon']
+const STEPS = ['Describe the dress', 'Share with the buyer', 'Buyer likes it → make order', 'Production starts']
+const MAX = 300
+
+const wa = (text: string) => 'https://wa.me/?text=' + encodeURIComponent(text)
+const initials = (s: string) => s.split(/\s+/).map((w) => w[0]).slice(0, 2).join('').toUpperCase()
+const now = () => new Date().toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' })
+
+export function AiStudio({ t, picked, notify }: { t: T; picked: string[]; notify: (m: string) => void }) {
+  const shops = useMemo(() => {
+    const seen = new Map<string, { shop: string; town: string; n: number }>()
+    for (const o of ORDERS) {
+      const s = seen.get(o.shop)
+      if (s) s.n++
+      else seen.set(o.shop, { shop: o.shop, town: o.town, n: 1 })
+    }
+    return [...seen.values()].sort((a, b) => a.shop.localeCompare(b.shop))
+  }, [])
+  const [buyer, setBuyer] = useState('Lakshmi Textiles')
+  const [text, setText] = useState('')
+  const [cat, setCat] = useState(picked.includes('gowns') ? 'gowns' : picked[0] ?? 'gowns')
+  const [fabric, setFabric] = useState('Satin')
+  const [pcs, setPcs] = useState('120')
+  const [phase, setPhase] = useState<'idle' | 'loading' | 'done'>('idle')
+  const [designs, setDesigns] = useState<Design[]>([])
+  const [madeFor, setMadeFor] = useState(buyer)
+  const [nextOrder, setNextOrder] = useState(1072)
+
+  useEffect(() => {
+    if (phase !== 'loading') return
+    const id = setTimeout(() => setPhase('done'), 1600)
+    return () => clearTimeout(id)
+  }, [phase])
+
+  const ready = text.trim().length >= 10
+  const shop = shops.find((s) => s.shop === buyer)!
+  const catName = CATEGORIES.find((c) => c.id === cat)?.t ?? cat
+
+  const generate = (shuffle = false) => {
+    if (!ready) return
+    const list = shuffle ? [...SAMPLES].sort(() => Math.random() - 0.5) : SAMPLES
+    setDesigns(list.map((d) => ({ ...d, state: 'new' })))
+    setMadeFor(buyer)
+    setPhase('loading')
+  }
+  const update = (id: string, patch: Partial<Design>) => setDesigns((ds) => ds.map((d) => (d.id === id ? { ...d, ...patch } : d)))
+
+  // Which step of the flow we are on, for the strip at the top.
+  const step = phase !== 'done' ? 0
+    : designs.some((d) => d.state === 'ordered') ? 3
+    : designs.some((d) => d.state === 'shared' || d.state === 'liked') ? 2 : 1
+
+  return (
+    <section className="ai">
+      <div className="hello">
+        <div>
+          <p className="eyebrow">{t('Catalogue')} · {t('New idea for a buyer')}</p>
+          <h1 className="ai-title"><I.Sparkles size={30} /> AI Design Studio</h1>
+          <p className="ai-sub">{t("Turn a buyer's idea into a dress they can see. When they like it, make the order and production starts.")}</p>
+        </div>
+      </div>
+
+      <ol className="ai-steps" aria-label="How it works">
+        {STEPS.map((s, i) => (
+          <li key={s} className={i === step ? 'on' : i < step ? 'done' : ''} aria-current={i === step ? 'step' : undefined}>
+            <span className="num">{i < step ? <I.Check size={14} strokeWidth={3} /> : i + 1}</span>{t(s)}
+          </li>
+        ))}
+      </ol>
+
+      <div className="ai-cols">
+        <form className="dcard ai-form" onSubmit={(e) => { e.preventDefault(); generate() }}>
+          <h2>{t('Describe the dress')}</h2>
+
+          <div className="fld">
+            <label htmlFor="ai-buyer">{t('For buyer')}</label>
+            <div className="buyer">
+              <span className="ava" style={{ background: '#e6ecea' }} aria-hidden="true">{initials(buyer)}</span>
+              <span className="bt"><b>{buyer}</b><span>{shop.town} · {shop.n} {shop.n === 1 ? 'order' : 'orders'}</span></span>
+              <span className="chg">{t('Change')}</span>
+              <select id="ai-buyer" value={buyer} onChange={(e) => setBuyer(e.target.value)}>
+                {shops.map((s) => <option key={s.shop} value={s.shop}>{s.shop}, {s.town}</option>)}
+              </select>
+            </div>
+          </div>
+
+          <div className="fld">
+            <label htmlFor="ai-text">{t('What does the buyer want?')}</label>
+            <div className="box">
+              <textarea id="ai-text" rows={4} maxLength={MAX} value={text} onChange={(e) => setText(e.target.value)}
+                placeholder={t('Colour, fabric, neck, sleeves, length, occasion, sizes…')} />
+              <div className="boxfoot">
+                <span><I.Chat size={14} /> {t('Type in English or Malayalam')}</span>
+                <span>{text.length} / {MAX}</span>
+              </div>
+            </div>
+          </div>
+
+          <div className="fld">
+            <span className="lbl">{t('Try an idea')}</span>
+            <div className="ideas">
+              {IDEAS.map((x) => (
+                <button type="button" key={x.label} className="idea" onClick={() => { setText(x.text); if (x.cat) setCat(x.cat) }}>
+                  <I.Sparkles size={14} /> {t(x.label)}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="fld">
+            <span className="lbl">{t('Details')}</span>
+            <div className="opts">
+              <label className="opt"><span>{t('Category')}</span>
+                <select value={cat} onChange={(e) => setCat(e.target.value)}>
+                  {CATEGORIES.map((c) => <option key={c.id} value={c.id}>{c.t}</option>)}
+                </select>
+              </label>
+              <label className="opt"><span>{t('Fabric')}</span>
+                <select value={fabric} onChange={(e) => setFabric(e.target.value)}>
+                  {FABRICS.map((f) => <option key={f}>{f}</option>)}
+                </select>
+              </label>
+              <label className="opt"><span>{t('Pieces')}</span>
+                <input inputMode="numeric" value={pcs} onChange={(e) => setPcs(e.target.value.replace(/\D/g, '').slice(0, 5))} />
+              </label>
+            </div>
+          </div>
+
+          <button className="pbtn dark wide" type="submit" disabled={!ready || phase === 'loading'}>
+            <I.Sparkles size={16} /> {phase === 'loading' ? t('Making designs…') : t('Generate 4 designs')}
+          </button>
+          {!ready && <p className="hint">{t('Write at least a few words, or tap an idea above.')}</p>}
+          <p className="note"><I.Info size={15} /> {t('These are ideas, not final samples. The office checks fabric and cost before production starts.')}</p>
+        </form>
+
+        <section className="dcard ai-res" aria-live="polite">
+          {phase === 'idle' ? (
+            <div className="ai-empty">
+              <span className="spark"><I.Sparkles size={26} /></span>
+              <b>{t('Designs will show here')}</b>
+              <p>{t('Describe what the buyer wants and tap Generate. You get 4 ideas to share on WhatsApp.')}</p>
+            </div>
+          ) : (
+            <>
+              <div className="dhead">
+                <h2>
+                  <span>{phase === 'loading' ? t('Making 4 designs…') : `4 designs for ${madeFor}`}</span>
+                  <small>{phase === 'loading' ? `${catName} · ${fabric} · ${pcs || '—'} pcs` : `${catName} · ${fabric} · ${pcs || '—'} pcs · demo images`}</small>
+                </h2>
+                <button className="pbtn light" type="button" onClick={() => generate(true)} disabled={phase === 'loading'}>
+                  <I.Refresh size={16} /> {t('Generate again')}
+                </button>
+              </div>
+              <ul className="ai-grid">
+                {phase === 'loading'
+                  ? SAMPLES.map((d) => <li key={d.id} className="dz skel" aria-hidden="true"><div className="img" /><i /><i /></li>)
+                  : designs.map((d) => (
+                    <DesignCard key={d.id} d={d} t={t} pcs={pcs}
+                      shareHref={wa(`Hi ${madeFor}, a new design idea from Threadora for you: ${d.name}, ${d.detail}. ${text.trim()} Do you like it? Reply and we will make the order.`)}
+                      onShare={() => { update(d.id, { state: 'shared', sharedAt: now() }); notify(`WhatsApp ready: ${d.name} for ${madeFor}`) }}
+                      onLiked={() => update(d.id, { state: 'liked' })}
+                      onOrder={() => {
+                        const id = `TH-${nextOrder}`
+                        setNextOrder(nextOrder + 1)
+                        update(d.id, { state: 'ordered', orderId: id })
+                        notify(`Order ${id} made for ${madeFor}. Production starts today.`)
+                      }} />
+                  ))}
+              </ul>
+            </>
+          )}
+        </section>
+      </div>
+    </section>
+  )
+}
+
+function DesignCard({ d, t, pcs, shareHref, onShare, onLiked, onOrder }: {
+    d: Design; t: T; pcs: string; shareHref: string; onShare: () => void; onLiked: () => void; onOrder: () => void
+  }) {
+    return (
+      <li className={`dz ${d.state}`}>
+        <div className="img"><img src={d.img} alt={`${d.name}: ${d.detail}`} loading="lazy" /></div>
+        <div className="dz-info">
+          <div className="dz-title">
+            <div><b>{d.name}</b><span>{d.detail}</span></div>
+            {d.state === 'shared' && <span className="chip blue">{t('Shared')} {d.sharedAt}</span>}
+            {d.state === 'liked' && <span className="chip healthy">{t('Buyer liked')}</span>}
+            {d.state === 'ordered' && <span className="chip healthy">{t('In production')}</span>}
+          </div>
+          <div className="dz-act">
+            {d.state === 'new' && (
+              <a className="pbtn light wide" href={shareHref} target="_blank" rel="noreferrer" onClick={onShare}>
+                <I.Share size={16} /> {t('Share to buyer')}
+              </a>
+            )}
+            {d.state === 'shared' && (
+              <>
+                <span className="wait">{t('Waiting for the buyer')}</span>
+                <button className="pbtn dark" type="button" onClick={onLiked}><I.Check size={16} /> {t('Buyer liked it')}</button>
+              </>
+            )}
+            {d.state === 'liked' && (
+              <button className="pbtn dark wide" type="button" onClick={onOrder}><I.Plus size={17} /> {t('Make order')}</button>
+            )}
+            {d.state === 'ordered' && (
+              <>
+                <span className="wait">Order {d.orderId} · {pcs || '—'} pcs</span>
+                <span className="started"><I.Check size={14} /> {t('Production started today')}</span>
+              </>
+            )}
+          </div>
+        </div>
+      </li>
+    )
+  }
