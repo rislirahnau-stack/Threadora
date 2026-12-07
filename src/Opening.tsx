@@ -1,5 +1,6 @@
 import type { CSSProperties, ReactNode } from 'react'
 import './opening.css'
+import PorterBar from './PorterBar'
 
 export const OPENING_MS = 3600
 
@@ -216,13 +217,13 @@ export default function Opening({ name }: { name: string }) {
     <div className="op" role="status" aria-label="Opening your sales desk">
       <div className="op-cloud c1" /><div className="op-cloud c2" /><div className="op-cloud c3" />
       <Scene />
+      <PorterBar duration={3.1} delay={.3} />
       <div className="op-copy">
         <p className="op-hi">{first ? `Hi ${first} 👋` : 'Hi there 👋'}</p>
         <h1>Opening your sales desk</h1>
         <div className="op-steps" aria-hidden="true">
           {STEPS.map((s, i) => <span key={s} style={{ animationDelay: `${.4 + i * 1}s` }}>{s}…</span>)}
         </div>
-        <div className="op-bar"><span /></div>
       </div>
     </div>
   )

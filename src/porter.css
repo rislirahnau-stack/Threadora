@@ -1,0 +1,18 @@
+/* Porter loading bar: the bar fills while a porter carries a bundle of clothes along it */
+.pb { width: min(330px, 72vw); height: auto; overflow: visible; display: block; }
+.pb-fill { transform-box: fill-box; transform-origin: 0 50%; animation: pbFill var(--pb-dur, 3s) var(--pb-delay, .2s) cubic-bezier(.45, .05, .35, 1) both; }
+.pb-porter { animation: pbWalk var(--pb-dur, 3s) var(--pb-delay, .2s) cubic-bezier(.45, .05, .35, 1) both; }
+.pb-bob { animation: pbBob .28s ease-in-out infinite alternate; }
+.pb-leg { animation: pbLeg .28s ease-in-out infinite alternate; }
+.pb-leg.b { animation-direction: alternate-reverse; }
+.pb-stack { transform-box: fill-box; transform-origin: 50% 100%; animation: pbWobble .56s ease-in-out infinite alternate; }
+.pb-tag { transform-box: fill-box; transform-origin: 0 0; animation: pbTag .56s ease-in-out infinite alternate; }
+.pb-dust { animation: pbDust .28s ease-out infinite; }
+@keyframes pbFill { from { transform: scaleX(.06); } to { transform: scaleX(1); } }
+@keyframes pbWalk { from { transform: translateX(0); } to { transform: translateX(264px); } }
+@keyframes pbBob { from { transform: translateY(0); } to { transform: translateY(-2.5px); } }
+@keyframes pbLeg { from { transform: rotate(24deg); } to { transform: rotate(-24deg); } }
+@keyframes pbWobble { from { transform: rotate(-3deg); } to { transform: rotate(3deg); } }
+@keyframes pbTag { from { transform: rotate(-12deg); } to { transform: rotate(10deg); } }
+@keyframes pbDust { from { opacity: 1; transform: translateX(0); } to { opacity: 0; transform: translateX(-8px); } }
+@media (prefers-reduced-motion: reduce) { .pb * { animation-duration: .01ms !important; animation-iteration-count: 1 !important; } }

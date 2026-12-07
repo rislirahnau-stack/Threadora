@@ -1,6 +1,6 @@
 /* Second loader: "Opening your sales desk" — Threadora hub threading out to every shop */
 .op { position: fixed; inset: 0; overflow: hidden; color: #101828; display: flex; flex-direction: column; align-items: center; justify-content: center;
-  gap: clamp(8px, 2vh, 24px); padding: 24px 16px;
+  gap: clamp(4px, 1.4vh, 16px); padding: 24px 16px;
   background:
     radial-gradient(ellipse 60% 50% at 50% 42%, rgba(143, 195, 165, .28), transparent 70%),
     radial-gradient(circle, rgba(20, 64, 47, .09) 1px, transparent 1.2px) 0 0 / 22px 22px,
@@ -14,10 +14,11 @@
 .op-cloud.c2 { width: 90px; top: 26%; right: 12%; animation-duration: 22s; animation-direction: reverse; transform: scale(.8); }
 .op-cloud.c3 { width: 70px; top: 66%; right: 7%; opacity: .55; animation-duration: 26s; }
 
-.op-scene { position: relative; z-index: 1; width: min(660px, 96vw); height: auto; max-height: 62vh; flex: none; overflow: visible; }
+.op-scene { position: relative; z-index: 1; width: min(660px, 96vw); height: auto; max-height: 46vh; flex: none; overflow: visible; }
 .op-float { animation: opFloat 3.2s 1s ease-in-out infinite alternate; }
 .op-shadow { animation: opShadow 3.2s 1s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: center; }
 
+.op .pb { position: relative; z-index: 1; margin-top: -3vh; }
 .op-copy { position: relative; z-index: 1; text-align: center; display: flex; flex-direction: column; align-items: center; }
 .op-hi { margin: 0 0 6px; font-size: 15px; font-weight: 600; color: var(--brand); animation: opUp .5s .2s both; }
 .op h1 { margin: 0; font-family: var(--font-head); font-weight: 800; letter-spacing: -0.03em; line-height: 1.1;
