@@ -3,6 +3,7 @@ import { supabase } from './supabase'
 export type Profile = {
   id: string
   phone: string | null
+  email: string | null
   full_name: string | null
   photo_url: string | null
   first_task: string | null
@@ -23,23 +24,22 @@ const db = () => {
 export function friendly(e: unknown): string {
   const m = (e as { message?: string })?.message?.toLowerCase() ?? ''
   if (m.includes('expired')) return 'That code has expired. Get a new code to try again.'
-  if (m.includes('invalid') || m.includes('token')) return 'That code is wrong. Check the SMS and try again.'
+  if (m.includes('invalid') || m.includes('token')) return 'That code is wrong. Check the email and try again.'
   if (m.includes('rate') || m.includes('too many')) return 'Too many tries. Wait a minute and try again.'
   if (m.includes('fetch') || m.includes('network')) return 'No internet. Check your connection and try again.'
   return 'Something went wrong. Try again.'
 }
 
-const e164 = (digits: string) => `+91${digits}`
-
 /* ---------------- Auth ---------------- */
 
-export async function sendOtp(digits: string) {
-  const { error } = await db().auth.signInWithOtp({ phone: e164(digits) })
+/** Emails a 6-digit code (needs {{ .Token }} in the Supabase "Magic Link" email template). */
+export async function sendOtp(email: string) {
+  const { error } = await db().auth.signInWithOtp({ email, options: { shouldCreateUser: true } })
   if (error) throw error
 }
 
-export async function verifyOtp(digits: string, token: string) {
-  const { data, error } = await db().auth.verifyOtp({ phone: e164(digits), token, type: 'sms' })
+export async function verifyOtp(email: string, token: string) {
+  const { data, error } = await db().auth.verifyOtp({ email, token, type: 'email' })
   if (error) throw error
   return data.user
 }
@@ -63,7 +63,7 @@ export async function loadProfile(): Promise<Profile | null> {
   return data as Profile | null
 }
 
-export type DraftPatch = Partial<Pick<Profile, 'full_name' | 'photo_url' | 'first_task' | 'categories' | 'phone'>>
+export type DraftPatch = Partial<Pick<Profile, 'full_name' | 'photo_url' | 'first_task' | 'categories' | 'phone' | 'email'>>
 
 /** Saves onboarding answers as they go (status stays "draft"). */
 export async function saveProfile(patch: DraftPatch) {

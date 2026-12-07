@@ -12,7 +12,7 @@ import { friendly, loadProfile, saveProfile, sendOtp, signOut, submitForReview, 
 /* ------------------------------------------------------------------ */
 
 type Screen =
-  | 'splash' | 'task' | 'mobile' | 'otp' | 'details' | 'categories'
+  | 'splash' | 'task' | 'email' | 'otp' | 'details' | 'categories'
   | 'review' | 'approved' | 'ready' | 'opening' | 'dashboard'
 
 export const CATEGORIES = [
@@ -41,7 +41,7 @@ const MAX_TRIES = 3
 const DRAFT_KEY = 'threadora.draft'
 const CHAT_URL = 'https://wa.me/?text=' + encodeURIComponent('Hi, I need help logging in to Threadora.')
 
-type Draft = { phone: string; name: string; photo: string | null; cats: string[] }
+type Draft = { email: string; name: string; photo: string | null; cats: string[] }
 
 function loadDraft(): Partial<Draft> {
   try { return JSON.parse(localStorage.getItem(DRAFT_KEY) || '{}') } catch { return {} }
@@ -53,7 +53,6 @@ function saveDraft(d: Draft) {
 }
 function clearDraft() { try { localStorage.removeItem(DRAFT_KEY) } catch { /* storage off */ } }
 
-const fmtPhone = (digits: string) => (digits.length > 5 ? `${digits.slice(0, 5)} ${digits.slice(5)}` : digits)
 const fmtTime = (d: Date) => d.toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit', hour12: true }).toUpperCase()
 const initials = (name: string) => name.trim().split(/\s+/).map((w) => w[0]).slice(0, 2).join('').toUpperCase() || '?'
 const firstName = (name: string) => name.trim().split(/\s+/)[0] || 'there'
@@ -65,7 +64,7 @@ const firstName = (name: string) => name.trim().split(/\s+/)[0] || 'there'
 export default function App() {
   const draft = useRef(loadDraft()).current
   const [screen, setScreen] = useState<Screen>('splash')
-  const [phone, setPhone] = useState(draft.phone ?? '')
+  const [email, setEmail] = useState(draft.email ?? '')
   const [name, setName] = useState(draft.name ?? '')
   const [photo, setPhoto] = useState<string | null>(draft.photo ?? null)
   const [cats, setCats] = useState<string[]>(draft.cats ?? [])
@@ -125,7 +124,7 @@ export default function App() {
   const restart = () => {
     if (hasSupabase) signOut().catch(() => {})
     clearDraft()
-    setPhone(''); setName(''); setPhoto(null); setCats([]); setResumeTo(null); setSentAt(null); setApprovedAt(null); setTask(null)
+    setEmail(''); setName(''); setPhoto(null); setCats([]); setResumeTo(null); setSentAt(null); setApprovedAt(null); setTask(null)
     go('splash')
   }
 
@@ -156,9 +155,9 @@ export default function App() {
     )
   }
 
-  const step = ({ task: 1, mobile: 2, otp: 2, details: 3, categories: 4, review: 5 } as Record<string, number>)[screen] ?? 6
+  const step = ({ task: 1, email: 2, otp: 2, details: 3, categories: 4, review: 5 } as Record<string, number>)[screen] ?? 6
   const art: Record<string, ReactNode> = {
-    task: <TaskBoard />, mobile: <Shop />, otp: <PhoneSms />, details: <Card />, categories: <Rack />,
+    task: <TaskBoard />, email: <Shop />, otp: <PhoneSms />, details: <Card />, categories: <Rack />,
     review: <BundlesPhone sent />, approved: <BundlesPhone />, ready: <Shop />,
   }
 
@@ -179,20 +178,20 @@ export default function App() {
         {screen === 'task' && (
           <TaskScreen
             task={task} setTask={setTask}
-            onContinue={() => go('mobile')}
-            onSkip={() => { setTask(null); go('mobile') }}
+            onContinue={() => go('email')}
+            onSkip={() => { setTask(null); go('email') }}
           />
         )}
-        {screen === 'mobile' && (
-          <MobileScreen
-            phone={phone}
-            onSent={(p) => { setPhone(p); go('otp') }}
+        {screen === 'email' && (
+          <EmailScreen
+            email={email}
+            onSent={(e) => { setEmail(e); go('otp') }}
           />
         )}
         {screen === 'otp' && (
           <OtpScreen
-            phone={phone}
-            onChange={() => go('mobile')}
+            email={email}
+            onChange={() => go('email')}
             onVerified={() => {
               if (hasSupabase) { afterLogin(); return }
               // Details already sent to the office: logging in again shows the approval, not the setup again
@@ -205,15 +204,15 @@ export default function App() {
         )}
         {screen === 'details' && (
           <DetailsScreen
-            name={name} setName={setName} photo={photo} setPhoto={setPhoto} phone={phone}
+            name={name} setName={setName} photo={photo} setPhoto={setPhoto} email={email}
             onBack={() => go('otp')}
             onNext={() => { persistDetails(); go('categories') }}
             onExit={() => {
-              saveDraft({ phone, name, photo, cats })
+              saveDraft({ email, name, photo, cats })
               persistDetails().then(() => { if (hasSupabase) signOut().catch(() => {}) })
               setResumeTo('details')
-              notify('Saved. Log in with the same number to continue.')
-              go('mobile')
+              notify('Saved. Log in with the same email to continue.')
+              go('email')
             }}
             notify={notify}
           />
@@ -228,7 +227,7 @@ export default function App() {
         )}
         {screen === 'review' && (
           <ReviewScreen
-            name={name} phone={phone} cats={cats}
+            name={name} email={email} cats={cats}
             onEditName={() => go('details')}
             onEditCats={() => go('categories')}
             onBack={() => go('categories')}
@@ -237,11 +236,11 @@ export default function App() {
                 try { await submitForReview({ full_name: name.trim(), categories: cats, first_task: task }) }
                 catch (e) { notify(friendly(e)); return }
               }
-              saveDraft({ phone, name, photo, cats }); const now = new Date(); setSentAt(now); setApprovedAt(now); go('approved') }}
+              saveDraft({ email, name, photo, cats }); const now = new Date(); setSentAt(now); setApprovedAt(now); go('approved') }}
           />
         )}
         {screen === 'approved' && (
-          <ApprovedScreen sentAt={sentAt ?? new Date()} approvedAt={approvedAt ?? new Date()} phone={phone} onContinue={() => go('ready')} />
+          <ApprovedScreen sentAt={sentAt ?? new Date()} approvedAt={approvedAt ?? new Date()} email={email} onContinue={() => go('ready')} />
         )}
         {screen === 'ready' && (
           <ReadyScreen
@@ -262,7 +261,7 @@ export default function App() {
 
 const STEPS = [
   { t: 'Your work', d: 'Orders, stock or payments' },
-  { t: 'Verify mobile', d: 'SMS code to your number' },
+  { t: 'Verify email', d: 'Code sent to your email' },
   { t: 'Your details', d: 'Name and photo' },
   { t: 'Categories', d: 'What you sell' },
   { t: 'Review & submit', d: 'Send to the office' },
@@ -365,46 +364,42 @@ function TaskScreen({ task, setTask, onContinue, onSkip }:
 }
 
 /* ------------------------------------------------------------------ */
-/* OB-01 Mobile number                                                 */
+/* OB-01 Email                                                       */
 /* ------------------------------------------------------------------ */
 
-function MobileScreen({ phone, onSent }: { phone: string; onSent: (p: string) => void }) {
-  const [value, setValue] = useState(phone)
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/
+
+function EmailScreen({ email, onSent }: { email: string; onSent: (e: string) => void }) {
+  const [value, setValue] = useState(email)
   const [error, setError] = useState('')
   const [busy, run] = useRequest()
 
   const submit = (e: React.FormEvent) => {
     e.preventDefault()
-    if (!/^[6-9]\d{9}$/.test(value)) {
-      setError(value.length < 10 ? 'Enter your 10-digit mobile number.' : 'This doesn’t look like an Indian mobile number. Check and try again.')
-      return
-    }
+    const v = value.trim().toLowerCase()
+    if (!EMAIL_RE.test(v)) { setError('This doesn’t look like an email address. Check and try again.'); return }
     run(async () => {
-      try { if (hasSupabase) await sendOtp(value); onSent(value) }
+      try { if (hasSupabase) await sendOtp(v); onSent(v) }
       catch (err) { setError(friendly(err)) }
     })
   }
 
   return (
-    <Panel title="Enter your mobile number" lead="We'll send a 6-digit code by SMS to check it's you.">
+    <Panel title="Enter your email" lead="We'll send a 6-digit code to your email to check it's you.">
       <form className="card" onSubmit={submit} noValidate>
         <div className="field">
-          <label className="label" htmlFor="phone">Mobile number</label>
-          <div className="phone-row">
-            <span className="prefix">+91</span>
-            <input
-              id="phone" className={`input ${error ? 'error' : ''}`} inputMode="numeric" autoComplete="tel-national"
-              placeholder="Enter 10-digit number" autoFocus disabled={busy}
-              value={fmtPhone(value)}
-              aria-invalid={!!error} aria-describedby="phone-help"
-              onChange={(e) => { setValue(e.target.value.replace(/\D/g, '').slice(0, 10)); setError('') }}
-            />
-          </div>
+          <label className="label" htmlFor="email">Email address</label>
+          <input
+            id="email" type="email" className={`input ${error ? 'error' : ''}`} inputMode="email" autoComplete="email"
+            placeholder="name@example.com" autoFocus disabled={busy} value={value}
+            aria-invalid={!!error} aria-describedby="email-help"
+            onChange={(e) => { setValue(e.target.value); setError('') }}
+          />
           {error
-            ? <p id="phone-help" className="helper err"><I.Alert size={14} /> {error}</p>
-            : <p id="phone-help" className="helper">Use the number the office has saved for you.</p>}
+            ? <p id="email-help" className="helper err"><I.Alert size={14} /> {error}</p>
+            : <p id="email-help" className="helper">Use the email the office has saved for you.</p>}
         </div>
-        <Btn type="submit" className="primary block" style={{ marginTop: 18 }} disabled={value.length < 10} loading={busy} loadingText="Sending code…">
+        <Btn type="submit" className="primary block" style={{ marginTop: 18 }} disabled={!value.trim()} loading={busy} loadingText="Sending code…">
           Send code
         </Btn>
       </form>
@@ -420,8 +415,8 @@ function MobileScreen({ phone, onSent }: { phone: string; onSent: (p: string) =>
 /* OB-02 Verify code                                                   */
 /* ------------------------------------------------------------------ */
 
-function OtpScreen({ phone, onChange, onVerified, notify }:
-  { phone: string; onChange: () => void; onVerified: () => void; notify: (m: string) => void }) {
+function OtpScreen({ email, onChange, onVerified, notify }:
+  { email: string; onChange: () => void; onVerified: () => void; notify: (m: string) => void }) {
   const [digits, setDigits] = useState<string[]>(Array(6).fill(''))
   const [seconds, setSeconds] = useState(RESEND_SECONDS)
   const [tries, setTries] = useState(MAX_TRIES)
@@ -463,7 +458,7 @@ function OtpScreen({ phone, onChange, onVerified, notify }:
     if (code.length < 6 || locked) return
     run(async () => {
       try {
-        if (hasSupabase) await verifyOtp(phone, code)
+        if (hasSupabase) await verifyOtp(email, code)
         else if (code === DEMO_WRONG_CODE) throw new Error('invalid code')
       } catch (err) {
         const left = tries - 1
@@ -480,10 +475,10 @@ function OtpScreen({ phone, onChange, onVerified, notify }:
   }
 
   const resend = () => {
-    if (hasSupabase) sendOtp(phone).catch((err) => notify(friendly(err)))
+    if (hasSupabase) sendOtp(email).catch((err) => notify(friendly(err)))
     setSeconds(RESEND_SECONDS); setTries(MAX_TRIES); setError(''); setDigits(Array(6).fill(''))
     refs.current[0]?.focus()
-    notify(`New code sent to +91 ${fmtPhone(phone)}`)
+    notify(`New code sent to ${email}`)
   }
 
   return (
@@ -491,8 +486,8 @@ function OtpScreen({ phone, onChange, onVerified, notify }:
       title="Enter the 6-digit code"
       lead={
         <span className="sent-to" style={{ flexDirection: 'column', alignItems: 'flex-start', gap: 6 }}>
-          <span>Sent by SMS to +91 {fmtPhone(phone)}.</span>
-          <button type="button" className="link" onClick={onChange}><I.Edit size={13} /> Change number</button>
+          <span>Sent to {email}. Check your inbox and spam folder.</span>
+          <button type="button" className="link" onClick={onChange}><I.Edit size={13} /> Change email</button>
         </span>
       }
     >
@@ -534,9 +529,9 @@ function OtpScreen({ phone, onChange, onVerified, notify }:
 
 function DetailsScreen(props: {
   name: string; setName: (s: string) => void; photo: string | null; setPhoto: (s: string | null) => void
-  phone: string; onBack: () => void; onNext: () => void; onExit: () => void; notify: (m: string) => void
+  email: string; onBack: () => void; onNext: () => void; onExit: () => void; notify: (m: string) => void
 }) {
-  const { name, setName, photo, setPhoto, phone, onBack, onNext, onExit, notify } = props
+  const { name, setName, photo, setPhoto, email, onBack, onNext, onExit, notify } = props
   const [error, setError] = useState('')
   const [askExit, setAskExit] = useState(false)
   const fileRef = useRef<HTMLInputElement>(null)
@@ -583,9 +578,9 @@ function DetailsScreen(props: {
         </div>
 
         <div className="field">
-          <span className="label">Mobile number</span>
+          <span className="label">Email</span>
           <div className="locked">
-            <span>+91 {fmtPhone(phone)}</span>
+            <span>{email}</span>
             <span className="verified"><I.Check size={13} /> Verified</span>
           </div>
         </div>
@@ -668,8 +663,8 @@ function CategoriesScreen({ cats, setCats, onBack, onNext, onSkip }:
 
 const catNames = (ids: string[]) => CATEGORIES.filter((c) => ids.includes(c.id)).map((c) => c.t).join(', ')
 
-function ReviewScreen({ name, phone, cats, onEditName, onEditCats, onBack, onSent }: {
-  name: string; phone: string; cats: string[]
+function ReviewScreen({ name, email, cats, onEditName, onEditCats, onBack, onSent }: {
+  name: string; email: string; cats: string[]
   onEditName: () => void; onEditCats: () => void; onBack: () => void; onSent: () => void | Promise<void>
 }) {
   const [busy, run] = useRequest()
@@ -681,7 +676,7 @@ function ReviewScreen({ name, phone, cats, onEditName, onEditCats, onBack, onSen
       <div className="card">
         <div className="rows">
           <div className="row"><span className="k">Name</span><span className="v">{name.trim()}</span>{edit(onEditName)}</div>
-          <div className="row"><span className="k">Mobile</span><span className="v">+91 {fmtPhone(phone)}</span><span className="verified"><I.Check size={13} /> Verified</span></div>
+          <div className="row"><span className="k">Email</span><span className="v">{email}</span><span className="verified"><I.Check size={13} /> Verified</span></div>
           <div className="row"><span className="k">Role</span><span className="v">{OFFICE.role}</span>{lock}</div>
           <div className="row"><span className="k">Area</span><span className="v">{OFFICE.area}</span>{lock}</div>
           <div className="row" style={{ borderBottom: 0 }}>
@@ -692,7 +687,7 @@ function ReviewScreen({ name, phone, cats, onEditName, onEditCats, onBack, onSen
         </div>
         <p className="note info">
           <I.Info size={15} />
-          {busy ? 'Sending your details to the office. This takes a few seconds.' : "The office approves new accounts. You'll get an SMS when yours is ready."}
+          {busy ? 'Sending your details to the office. This takes a few seconds.' : "The office approves new accounts. You'll get an email when yours is ready."}
         </p>
         <div className="actions">
           <button className="btn ghost" onClick={onBack} disabled={busy}>Back</button>
@@ -724,9 +719,9 @@ function Timeline({ steps }: { steps: TStep[] }) {
   )
 }
 
-function ApprovedScreen({ sentAt, approvedAt, phone, onContinue }: { sentAt: Date; approvedAt: Date; phone: string; onContinue: () => void }) {
+function ApprovedScreen({ sentAt, approvedAt, email, onContinue }: { sentAt: Date; approvedAt: Date; email: string; onContinue: () => void }) {
   return (
-    <Panel title="You're approved" lead="The office approved your account. We've also sent you an SMS.">
+    <Panel title="You're approved" lead="The office approved your account. We've also sent you an email.">
       <div className="card">
         <div className="status-head">
           <span className="pill success"><span className="bullet" /> Approved</span>
@@ -735,7 +730,7 @@ function ApprovedScreen({ sentAt, approvedAt, phone, onContinue }: { sentAt: Dat
         <Timeline steps={[
           { state: 'done', icon: <I.Check size={12} strokeWidth={2.5} />, t: 'Details sent to the office', d: `Today, ${fmtTime(sentAt)}` },
           { state: 'done', icon: <I.Check size={12} strokeWidth={2.5} />, t: 'Office approved your account', d: `${OFFICE.approver} · Today, ${fmtTime(approvedAt)}` },
-          { state: 'done', icon: <I.Check size={12} strokeWidth={2.5} />, t: 'SMS sent to you', d: `+91 ${fmtPhone(phone)}` },
+          { state: 'done', icon: <I.Check size={12} strokeWidth={2.5} />, t: 'Email sent to you', d: email },
         ]} />
         <div className="actions">
           <button className="btn primary block" onClick={onContinue} autoFocus>Continue</button>

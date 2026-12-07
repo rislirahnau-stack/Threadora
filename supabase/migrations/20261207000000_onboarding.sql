@@ -4,6 +4,7 @@
 -- 1. Profiles: one row per signed-in sales staff
 create table if not exists public.profiles (
   id            uuid primary key references auth.users (id) on delete cascade,
+  email         text,
   phone         text,
   full_name     text,
   photo_url     text,
@@ -28,11 +29,11 @@ drop trigger if exists profiles_touch on public.profiles;
 create trigger profiles_touch before update on public.profiles
 for each row execute function public.touch_updated_at();
 
--- 3. Create a profile row automatically when a user signs up with phone OTP
+-- 3. Create a profile row automatically when a user signs up (email OTP)
 create or replace function public.handle_new_user()
 returns trigger language plpgsql security definer set search_path = public as $$
 begin
-  insert into public.profiles (id, phone) values (new.id, new.phone)
+  insert into public.profiles (id, email, phone) values (new.id, new.email, new.phone)
   on conflict (id) do nothing;
   return new;
 end $$;
