@@ -100,7 +100,7 @@ export function Dashboard({ name, photo, cats, task }: { name: string; photo: st
 
       <main className="main">
         {page === 'overview' && (
-          <Overview t={t} lang={lang} first={first} picked={picked} focus={task ?? null} openOrders={openOrders} notify={setToast} openAI={() => go('ai')} />
+          <Overview t={t} lang={lang} first={first} picked={picked} focus={task ?? null} openOrders={openOrders} notify={setToast} />
         )}
         {page === 'orders' && (
           <OrdersPage filter={filter} setFilter={setFilter} query={query} setQuery={setQuery} t={t}
@@ -151,9 +151,9 @@ function Bell({ t }: { t: T }) {
 
 /* ---------------- Overview ---------------- */
 
-function Overview({ t, lang, first, picked, focus, openOrders, notify, openAI }: {
+function Overview({ t, lang, first, picked, focus, openOrders, notify }: {
   t: T; lang: Lang; first: string; picked: string[]; focus: Focus
-  openOrders: (f: OrderFilter) => void; notify: (m: string) => void; openAI: () => void
+  openOrders: (f: OrderFilter) => void; notify: (m: string) => void
 }) {
   const [alert, setAlert] = useState<'open' | 'sent' | 'closed'>('open')
   const stockRef = useRef<HTMLElement>(null)
@@ -195,7 +195,6 @@ function Overview({ t, lang, first, picked, focus, openOrders, notify, openAI }:
           <h1>{greet}, {first}</h1>
         </div>
         <div className="hello-actions">
-          <button className="pbtn light" onClick={openAI}><I.Sparkles size={16} className="spark-g" /> {t('AI design')}</button>
           <a className={`pbtn ${focus === 'catalogue' ? 'dark' : 'light'}`} target="_blank" rel="noreferrer"
             href={wa(`New ${picked.map(catName).join(', ')} stock is in. See the Threadora wholesale catalogue and prices.`)}>
             <I.Share size={16} /> {t('Share catalogue')}

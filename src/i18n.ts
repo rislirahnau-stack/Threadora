@@ -89,7 +89,6 @@ const ML: Record<string, string> = {
   'Delivery needs at least': 'ഡെലിവറിക്ക് കുറഞ്ഞത്',
   'days': 'ദിവസം വേണം',
   'AI Design': 'AI ഡിസൈൻ',
-  'AI design': 'AI ഡിസൈൻ',
   'New idea for a buyer': 'ബയർക്കായി പുതിയ ഐഡിയ',
   "Turn a buyer's idea into a dress they can see. When they like it, make the order and production starts.": 'ബയറുടെ ഐഡിയ കാണാവുന്ന ഡ്രസ്സാക്കുക. ഇഷ്ടപ്പെട്ടാൽ ഓർഡർ ആക്കുക, പ്രൊഡക്ഷൻ തുടങ്ങും.',
   'Describe the dress': 'ഡ്രസ്സ് വിവരിക്കുക',

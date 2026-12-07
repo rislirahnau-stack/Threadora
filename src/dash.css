@@ -206,8 +206,6 @@ table.sr { display: block; }
   .hello h1 { font-size: 28px; }
   .hello-actions { width: 100%; }
   .hello-actions .pbtn { flex: 1; padding: 0 12px; font-size: 14px; }
-  .hello-actions { flex-wrap: wrap; }
-  .hello-actions .pbtn:first-child { order: 3; flex-basis: 100%; }
   .dalert { flex-wrap: wrap; border-radius: 24px; padding: 12px; }
   .dalert p { flex-basis: calc(100% - 96px); font-size: 14px; }
   .dalert .pbtn.warn { order: 4; width: 100%; }
