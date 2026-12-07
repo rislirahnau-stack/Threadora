@@ -14,22 +14,31 @@
 .op-cloud.c2 { width: 90px; top: 26%; right: 12%; animation-duration: 22s; animation-direction: reverse; transform: scale(.8); }
 .op-cloud.c3 { width: 70px; top: 66%; right: 7%; opacity: .55; animation-duration: 26s; }
 
-.op-scene { position: relative; z-index: 1; width: min(660px, 96vw); height: auto; max-height: 46vh; flex: none; overflow: visible; }
+.op-scene { position: relative; z-index: 1; width: min(660px, 96vw); height: auto; max-height: 44vh; flex: none; overflow: visible; }
 .op-float { animation: opFloat 3.2s 1s ease-in-out infinite alternate; }
 .op-shadow { animation: opShadow 3.2s 1s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: center; }
 
-.op .pb { position: relative; z-index: 1; margin-top: -3vh; }
-.op-copy { position: relative; z-index: 1; text-align: center; display: flex; flex-direction: column; align-items: center; }
-.op-hi { margin: 0 0 6px; font-size: 15px; font-weight: 600; color: var(--brand); animation: opUp .5s .2s both; }
-.op h1 { margin: 0; font-family: var(--font-head); font-weight: 800; letter-spacing: -0.03em; line-height: 1.1;
-  font-size: clamp(26px, 3.6vw, 40px); color: #0f1a14; animation: opUp .55s .3s cubic-bezier(.2, .8, .2, 1) both; }
-
-.op-steps { position: relative; height: 22px; width: 280px; margin-top: 10px; }
-.op-steps span { position: absolute; inset: 0; font-size: 15px; color: #5b6b62; opacity: 0; animation: opStep 1s ease both; }
-.op-steps span:last-child { animation-name: opStepLast; }
-
-.op-bar { margin-top: 14px; width: 220px; height: 4px; border-radius: 99px; background: rgba(31, 122, 77, .14); overflow: hidden; }
-.op-bar span { display: block; height: 100%; width: 0; border-radius: 99px; background: linear-gradient(90deg, var(--brand), #E3A80F); animation: opFill 3.2s .3s cubic-bezier(.4, 0, .2, 1) forwards; }
+.op-card { --cw: min(440px, calc(100vw - 32px)); position: relative; z-index: 2; width: var(--cw); margin-top: calc((var(--cw) - 48px) * .36);
+  padding: 26px 24px 22px; border-radius: 28px; background: #fff;
+  box-shadow: 0 30px 60px -30px rgba(20, 64, 47, .35), 0 0 0 1px rgba(20, 64, 47, .06); animation: opUp .55s .15s cubic-bezier(.2, .8, .2, 1) both; }
+/* the porter walks along the card's top edge */
+.op-card .pb { position: absolute; left: 24px; width: calc(var(--cw) - 48px); top: calc((var(--cw) - 48px) * -.549); }
+.op-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 4px; }
+.op-hi { margin: 0; font-size: 14px; font-weight: 600; color: var(--brand); }
+@property --op-p { syntax: '<integer>'; initial-value: 0; inherits: false; }
+.op-pct { font: 800 14px/1 var(--font-head); color: var(--brand); background: #e8f4ed; padding: 6px 10px; border-radius: 99px;
+  font-variant-numeric: tabular-nums; counter-reset: p var(--op-p); animation: opPct 3s .3s cubic-bezier(.45, .05, .35, 1) both; }
+.op-pct::after { content: counter(p) '%'; }
+.op h1 { margin: 0 0 14px; font-family: var(--font-head); font-weight: 800; letter-spacing: -0.03em; line-height: 1.1;
+  font-size: clamp(24px, 3vw, 30px); color: #0f1a14; }
+.op-checks { list-style: none; margin: 0; padding: 14px 0 0; border-top: 1px solid #edf1ee; display: grid; gap: 10px; }
+.op-checks li { display: flex; align-items: center; gap: 10px; font-size: 15px; font-weight: 500; color: #98a69e; animation: opDone .3s var(--t) both; }
+.op-checks i { position: relative; width: 20px; height: 20px; flex: none; }
+.op-checks i::before { content: ''; position: absolute; inset: 0; border-radius: 50%; border: 2px solid #dbe7df; border-top-color: var(--brand);
+  animation: opSpin .7s linear infinite; }
+.op-checks i::after { content: ''; position: absolute; inset: 0; border-radius: 50%;
+  background: var(--brand) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M5.5 10.5l3 3 6-6.5' fill='none' stroke='white' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/100% no-repeat;
+  animation: opTick .35s var(--t) cubic-bezier(.2, 1, .3, 1.4) both; }
 
 .op-pop { animation: opPop .55s cubic-bezier(.2, .9, .3, 1.3) both; transform-box: fill-box; transform-origin: 50% 100%; }
 .op-bob { animation: opBob 1.1s ease-in-out infinite alternate; }
@@ -44,9 +53,13 @@
 @keyframes opShadow { to { transform: scale(.94); opacity: .7; } }
 @keyframes opBadge { from { opacity: 0; transform: translateY(8px) scale(.3); } }
 @keyframes opCloud { 50% { translate: 40px 0; } }
+@keyframes opPct { to { --op-p: 100; } }
+@keyframes opDone { from { color: #98a69e; } to { color: #1d2b24; } }
+@keyframes opSpin { to { transform: rotate(360deg); } }
+@keyframes opTick { from { opacity: 0; transform: scale(.3) rotate(-90deg); } to { opacity: 1; transform: none; } }
 @keyframes opFill { to { width: 100%; } }
 @keyframes opStep { 0% { opacity: 0; transform: translateY(8px); } 20%, 80% { opacity: 1; transform: none; } 100% { opacity: 0; transform: translateY(-8px); } }
 @keyframes opStepLast { 0% { opacity: 0; transform: translateY(8px); } 20%, 100% { opacity: 1; transform: none; } }
 
-@media (max-width: 720px) { .op-cloud.c3 { display: none; } }
+@media (max-width: 720px) { .op-cloud.c2, .op-cloud.c3 { display: none; } }
 @media (prefers-reduced-motion: reduce) { .op * { animation-duration: .01ms !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; } }

@@ -63,10 +63,9 @@ export default function PorterBar({ duration = 3, delay = .2 }: { duration?: num
   const style = { '--pb-dur': `${duration}s`, '--pb-delay': `${delay}s` } as CSSProperties
   return (
     <svg className="pb" style={style} viewBox="18 0 324 192" aria-hidden="true">
-      <rect x="30" y="172" width="300" height="12" rx="6" fill="#1F7A4D" opacity=".13" />
-      <rect className="pb-fill" x="30" y="172" width="300" height="12" rx="6" fill="url(#pbGrad)" />
-      <rect className="pb-fill" x="36" y="174.5" width="288" height="2.5" rx="1.25" fill="#fff" opacity=".55" />
-      <defs><linearGradient id="pbGrad" x1="0" x2="1"><stop offset="0" stopColor="#1F7A4D" /><stop offset="1" stopColor="#E3A80F" /></linearGradient></defs>
+      <rect x="30" y="172" width="300" height="12" rx="6" fill="#dcebe2" />
+      <rect className="pb-fill" x="30" y="172" width="300" height="12" rx="6" fill="#1F7A4D" />
+      <rect className="pb-fill" x="36" y="174.5" width="288" height="2.5" rx="1.25" fill="#fff" opacity=".28" />
       <g transform="translate(48 172)"><Porter /></g>
     </svg>
   )

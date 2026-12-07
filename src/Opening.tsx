@@ -209,7 +209,8 @@ function Scene() {
   )
 }
 
-const STEPS = ['Syncing your stock', 'Loading today’s orders', 'Checking payments']
+const STEPS = ['Stock synced', 'Today’s orders loaded', 'Payments checked']
+const WALK = 3.1, START = .3
 
 export default function Opening({ name }: { name: string }) {
   const first = name.trim().split(/\s+/)[0]
@@ -217,14 +218,19 @@ export default function Opening({ name }: { name: string }) {
     <div className="op" role="status" aria-label="Opening your sales desk">
       <div className="op-cloud c1" /><div className="op-cloud c2" /><div className="op-cloud c3" />
       <Scene />
-      <PorterBar duration={3.1} delay={.3} />
-      <div className="op-copy">
-        <p className="op-hi">{first ? `Hi ${first} 👋` : 'Hi there 👋'}</p>
-        <h1>Opening your sales desk</h1>
-        <div className="op-steps" aria-hidden="true">
-          {STEPS.map((s, i) => <span key={s} style={{ animationDelay: `${.4 + i * 1}s` }}>{s}…</span>)}
+      <section className="op-card">
+        <PorterBar duration={WALK} delay={START} />
+        <div className="op-head">
+          <p className="op-hi">{first ? `Hi ${first} 👋` : 'Hi there 👋'}</p>
+          <span className="op-pct" style={{ animationDuration: `${WALK}s`, animationDelay: `${START}s` }} />
         </div>
-      </div>
+        <h1>Opening your sales desk</h1>
+        <ul className="op-checks">
+          {STEPS.map((s, i) => (
+            <li key={s} style={{ '--t': `${START + (WALK * (i + 1)) / 3.4}s` } as CSSProperties}><i />{s}</li>
+          ))}
+        </ul>
+      </section>
     </div>
   )
 }
