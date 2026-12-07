@@ -2,7 +2,7 @@ import type { CSSProperties, ReactNode } from 'react'
 import './opening.css'
 import PorterBar from './PorterBar'
 
-export const OPENING_MS = 3600
+export const OPENING_MS = 4800
 
 /* ---------- tiny isometric helper (1 unit = 26px) ---------- */
 const CX = 22.5, CY = 13, CZ = 26
@@ -161,9 +161,12 @@ function Scene() {
         {/* delivery van looping the ring road */}
         <g className="op-van-in">
           <g>
-            <IsoBox x={-.45} y={-.25} z={.05} w={.65} d={.5} h={.45} top="#ffffff" left="#f1f5f2" right="#dbe6df" />
-            <IsoBox x={.2} y={-.25} z={.05} w={.3} d={.5} h={.33} top={C.gold} left="#f0bb2b" right={C.amberD} />
-            <polygon points={frontQuad(.25, -.4, .15, .2, .34)} fill={C.green} />
+            <IsoBox x={-.7} y={-.38} z={.06} w={1} d={.76} h={.68} top="#ffffff" left="#f1f5f2" right="#dbe6df" />
+            <IsoBox x={.3} y={-.38} z={.06} w={.46} d={.76} h={.5} top={C.gold} left="#f0bb2b" right={C.amberD} />
+            <polygon points={sideQuad(.76, -.28, .28, .26, .46)} fill="#bfe0f0" />
+            <polygon points={frontQuad(.38, -.62, .22, .28, .5)} fill={C.green} />
+            <ellipse cx={pt(-.4, .38, .06)[0]} cy={pt(-.4, .38, .06)[1]} rx="3.6" ry="3.6" fill={C.deep} />
+            <ellipse cx={pt(.5, .38, .06)[0]} cy={pt(.5, .38, .06)[1]} rx="3.6" ry="3.6" fill={C.deep} />
             <animateMotion dur="7s" begin="1s" repeatCount="indefinite" path="M0.0 85.8 L121.5 156.0 L0.0 226.2 L-121.5 156.0 Z" />
           </g>
         </g>
@@ -223,7 +226,7 @@ function Scene() {
 }
 
 const STEPS = ['Stock synced', 'Today’s orders loaded', 'Payments checked']
-const WALK = 3.1, START = .3
+const WALK = 4.2, START = .3
 
 export default function Opening({ name }: { name: string }) {
   const first = name.trim().split(/\s+/)[0]

@@ -14,11 +14,11 @@
 .op-cloud.c2 { width: 90px; top: 26%; right: 12%; animation-duration: 22s; animation-direction: reverse; transform: scale(.8); }
 .op-cloud.c3 { width: 70px; top: 66%; right: 7%; opacity: .55; animation-duration: 26s; }
 
-.op-scene { position: relative; z-index: 1; width: min(660px, 96vw); height: auto; max-height: 44vh; flex: none; overflow: visible; }
+.op-scene { position: relative; z-index: 1; margin-bottom: -2vh; width: min(660px, 96vw); height: auto; max-height: 44vh; flex: none; overflow: visible; }
 .op-float { animation: opFloat 3.2s 1s ease-in-out infinite alternate; }
 .op-shadow { animation: opShadow 3.2s 1s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: center; }
 
-.op-card { --cw: min(440px, calc(100vw - 32px)); position: relative; z-index: 2; width: var(--cw); margin-top: calc((var(--cw) - 48px) * .36);
+.op-card { --cw: min(440px, calc(100vw - 32px)); position: relative; z-index: 2; width: var(--cw); margin-top: calc((var(--cw) - 48px) * .3);
   padding: 26px 24px 22px; border-radius: 28px; background: #fff;
   box-shadow: 0 30px 60px -30px rgba(20, 64, 47, .35), 0 0 0 1px rgba(20, 64, 47, .06); animation: opUp .55s .15s cubic-bezier(.2, .8, .2, 1) both; }
 /* the porter walks along the card's top edge */
