@@ -2,6 +2,8 @@ import { useEffect, useMemo, useState } from 'react'
 import * as I from './components/Icons'
 import { CATEGORIES } from './App'
 import { ORDERS } from './dashData'
+import { OrderSheet, type OrderDraft } from './OrderSheet'
+import { inr } from './dashData'
 import './ai.css'
 
 // AI Design Studio (demo). The staff describe a buyer's idea, get 4 designs,
@@ -10,7 +12,7 @@ import './ai.css'
 
 type T = (s: string) => string
 type DState = 'new' | 'shared' | 'liked' | 'ordered'
-type Design = { id: string; name: string; detail: string; img: string; state: DState; sharedAt?: string; orderId?: string }
+type Design = { id: string; name: string; detail: string; img: string; state: DState; sharedAt?: string; orderId?: string; order?: OrderDraft }
 
 const SAMPLES = [
   { id: 'a', name: 'Design A', detail: 'Halter neck · satin · mint green', img: '/ai/design-a.jpg' },
@@ -52,6 +54,7 @@ export function AiStudio({ t, picked, notify }: { t: T; picked: string[]; notify
   const [designs, setDesigns] = useState<Design[]>([])
   const [madeFor, setMadeFor] = useState(buyer)
   const [nextOrder, setNextOrder] = useState(1072)
+  const [sheetFor, setSheetFor] = useState<string | null>(null)
 
   useEffect(() => {
     if (phase !== 'loading') return
@@ -186,18 +189,24 @@ export function AiStudio({ t, picked, notify }: { t: T; picked: string[]; notify
                       shareHref={wa(`Hi ${madeFor}, a new design idea from Threadora for you: ${d.name}, ${d.detail}. ${text.trim()} Do you like it? Reply and we will make the order.`)}
                       onShare={() => { update(d.id, { state: 'shared', sharedAt: now() }); notify(`WhatsApp ready: ${d.name} for ${madeFor}`) }}
                       onLiked={() => update(d.id, { state: 'liked' })}
-                      onOrder={() => {
-                        const id = `TH-${nextOrder}`
-                        setNextOrder(nextOrder + 1)
-                        update(d.id, { state: 'ordered', orderId: id })
-                        notify(`Order ${id} made for ${madeFor}. Production starts today.`)
-                      }} />
+                      onOrder={() => setSheetFor(d.id)} />
                   ))}
               </ul>
             </>
           )}
         </section>
       </div>
+
+      <OrderSheet t={t} open={!!sheetFor} design={designs.find((d) => d.id === sheetFor) ?? null}
+        buyer={madeFor} cat={cat} catName={catName} fabric={fabric} pcs={pcs} orderId={`TH-${nextOrder}`}
+        onClose={() => setSheetFor(null)}
+        onConfirm={(o) => {
+          const id = `TH-${nextOrder}`
+          setNextOrder(nextOrder + 1)
+          update(sheetFor!, { state: 'ordered', orderId: id, order: o })
+          setSheetFor(null)
+          notify(`Order ${id} made for ${madeFor}: ${o.total} pcs, ${inr(o.value)}. Production starts today.`)
+        }} />
     </section>
   )
 }
@@ -232,7 +241,8 @@ function DesignCard({ d, t, pcs, shareHref, onShare, onLiked, onOrder }: {
             )}
             {d.state === 'ordered' && (
               <>
-                <span className="wait">Order {d.orderId} · {pcs || '—'} pcs</span>
+                <span className="wait"><b>Order {d.orderId}</b> · {d.order?.total ?? pcs} pcs · {inr(d.order?.value ?? 0)}<br />
+                  {t('Delivery by')} {d.order && new Date(d.order.date + 'T00:00').toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })} · {d.order && t(d.order.pay)}</span>
                 <span className="started"><I.Check size={14} /> {t('Production started today')}</span>
               </>
             )}

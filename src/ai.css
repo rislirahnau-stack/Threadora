@@ -91,3 +91,54 @@
   .ai-res .dhead .pbtn { width: 100%; }
   .ai-empty { padding: 40px 12px; }
 }
+
+/* Confirm order sheet */
+.osheet { width: min(560px, calc(100vw - 32px)); max-height: calc(100dvh - 48px); padding: 0; border: 0; border-radius: var(--r-card); background: var(--card); color: var(--ink); box-shadow: 0 24px 64px rgba(17, 24, 20, 0.22); overflow: hidden; }
+.osheet[open] { display: flex; animation: osIn 0.22s ease; }
+.osheet::backdrop { background: rgba(17, 24, 20, 0.45); }
+@keyframes osIn { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .osheet[open] { animation: none; } }
+.os-in { display: flex; flex-direction: column; width: 100%; min-height: 0; }
+.os-head { display: flex; gap: 14px; align-items: center; padding: 20px 20px 16px; border-bottom: 1px solid var(--line); }
+.os-head img { width: 64px; height: 64px; flex: none; border-radius: 16px; object-fit: cover; background: var(--inset); }
+.os-head > div { flex: 1; min-width: 0; }
+.os-head .eyebrow { font-size: 12.5px; margin: 0; }
+.os-head h2 { font-size: 20px; font-weight: 700; letter-spacing: -0.01em; }
+.os-head span { display: block; font-size: 13px; color: var(--ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.osheet .icon-btn { width: 40px; height: 40px; flex: none; align-self: flex-start; border: 0; border-radius: 50%; background: var(--inset); color: var(--ink); display: grid; place-items: center; cursor: pointer; }
+.os-body { flex: 1; overflow-y: auto; padding: 18px 20px; display: grid; gap: 18px; }
+.osheet fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
+.osheet legend { padding: 0; margin-bottom: 8px; }
+.osheet .lbl i { font-style: normal; font-weight: 400; color: var(--ink-3); }
+.os-sizes { display: grid; gap: 8px; }
+.os-size { display: grid; gap: 4px; justify-items: center; padding: 10px 6px 8px; background: var(--inset); border-radius: 16px; min-width: 0; }
+.os-size:focus-within { box-shadow: inset 0 0 0 2px var(--green); }
+.os-size label { font-size: 12.5px; font-weight: 600; color: var(--ink-3); }
+.os-size input { width: 100%; border: 0; outline: 0; background: transparent; text-align: center; font: inherit; font-size: 18px; font-weight: 700; color: var(--ink); }
+.os-step { display: flex; gap: 4px; }
+.os-step button { width: 28px; height: 28px; border: 0; border-radius: 50%; background: var(--card); box-shadow: inset 0 0 0 1px var(--line); font-size: 16px; font-weight: 600; color: var(--ink); cursor: pointer; }
+.os-total { margin-top: 8px; font-size: 13px; color: var(--ink-2); text-align: right; }
+.os-total b { color: var(--ink); }
+.os-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.os-money { display: flex; align-items: center; gap: 2px; font-weight: 600; font-size: 14px; }
+.osheet .opt input[type='date'] { font-family: inherit; }
+.os-pay button { flex: 1; justify-content: center; white-space: nowrap; }
+.osheet .box { padding: 10px 14px; }
+.osheet .box textarea { min-height: 48px; font-size: 14px; }
+.os-foot { padding: 14px 20px 18px; border-top: 1px solid var(--line); display: grid; gap: 10px; background: var(--card); }
+.os-sum { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; font-size: 13px; color: var(--ink-2); }
+.os-sum b { font-family: var(--font-head, inherit); font-size: 22px; font-weight: 700; color: var(--ink); margin-right: auto; order: -1; }
+.os-err { display: flex; gap: 6px; align-items: center; font-size: 13px; font-weight: 500; color: var(--red); }
+.os-btns { display: flex; gap: 8px; }
+.os-btns .pbtn:last-child { flex: 1; min-width: 0; justify-content: center; }
+.dz.ordered .dz-act { flex-direction: column; align-items: flex-start; gap: 6px; }
+.dz.ordered .wait { line-height: 1.5; }
+.dz.ordered .wait b { color: var(--ink); font-weight: 600; }
+@media (max-width: 600px) {
+  .osheet { width: 100vw; max-width: 100vw; max-height: 92dvh; margin: auto 0 0; border-radius: var(--r-card) var(--r-card) 0 0; }
+  .os-sizes { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; }
+  .os-pay { flex-wrap: wrap; border-radius: 20px; }
+  .os-pay button { font-size: 12.5px; padding: 0 8px; }
+  .os-btns .pbtn:first-child { display: none; }
+  .os-sum { row-gap: 2px; }
+}
