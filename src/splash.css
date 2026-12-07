@@ -1,0 +1,32 @@
+/* First loader: a porter carries a bundle of clothes along the loading bar */
+.sp { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px;
+  background: radial-gradient(ellipse 70% 60% at 50% 45%, #2a8d5c 0%, #1F7A4D 55%, #186640 100%); color: #fff; overflow: hidden; }
+.sp .sp-logo { color: #fff; margin-bottom: 4px; animation: spIn .5s both; }
+.sp-logo .dot { color: #F6C453; }
+.sp-art { width: min(520px, 96vw); height: auto; overflow: visible; }
+.sp-label { margin: 10px 0 0; font: 800 15px/1 var(--font-head); letter-spacing: .42em; color: #fff; opacity: .92; padding-left: .42em; }
+.sp-label span { animation: spDot 1s infinite; }
+.sp-label span:nth-child(2) { animation-delay: .15s; }
+.sp-label span:nth-child(3) { animation-delay: .3s; }
+
+/* progress: fill + walker share duration & easing so the porter stays at the bar's edge */
+.sp-fill { transform-box: fill-box; transform-origin: 0 50%; animation: spFill 2.3s .2s cubic-bezier(.45, .05, .35, 1) both; }
+.sp-porter { animation: spWalk 2.3s .2s cubic-bezier(.45, .05, .35, 1) both; }
+.sp-bob { animation: spBob .28s ease-in-out infinite alternate; }
+.sp-leg { animation: spLeg .28s ease-in-out infinite alternate; }
+.sp-leg.b { animation-direction: alternate-reverse; }
+.sp-stack { transform-box: fill-box; transform-origin: 50% 100%; animation: spWobble .56s ease-in-out infinite alternate; }
+.sp-tag { transform-box: fill-box; transform-origin: 0 0; animation: spTag .56s ease-in-out infinite alternate; }
+.sp-dust { animation: spDust .28s ease-out infinite; }
+
+@keyframes spIn { from { opacity: 0; transform: translateY(10px); } }
+@keyframes spFill { from { transform: scaleX(.06); } to { transform: scaleX(1); } }
+@keyframes spWalk { from { transform: translateX(0); } to { transform: translateX(264px); } }
+@keyframes spBob { from { transform: translateY(0); } to { transform: translateY(-2.5px); } }
+@keyframes spLeg { from { transform: rotate(24deg); } to { transform: rotate(-24deg); } }
+@keyframes spWobble { from { transform: rotate(-3deg); } to { transform: rotate(3deg); } }
+@keyframes spTag { from { transform: rotate(-12deg); } to { transform: rotate(10deg); } }
+@keyframes spDust { from { opacity: 1; transform: translateX(0); } to { opacity: 0; transform: translateX(-8px); } }
+@keyframes spDot { 0%, 60%, 100% { opacity: .25; } 30% { opacity: 1; } }
+
+@media (prefers-reduced-motion: reduce) { .sp * { animation-duration: .01ms !important; animation-iteration-count: 1 !important; } }
