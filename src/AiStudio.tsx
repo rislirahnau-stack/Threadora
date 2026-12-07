@@ -14,12 +14,20 @@ type T = (s: string) => string
 type DState = 'new' | 'shared' | 'liked' | 'ordered'
 type Design = { id: string; name: string; detail: string; img: string; state: DState; sharedAt?: string; orderId?: string; order?: OrderDraft }
 
-const SAMPLES = [
-  { id: 'a', name: 'Design A', detail: 'Halter neck · satin · mint green', img: '/ai/design-a.jpg' },
-  { id: 'b', name: 'Design B', detail: 'Halter, draped waist · satin', img: '/ai/design-b.jpg' },
-  { id: 'c', name: 'Design C', detail: 'Cowl neck · satin · sage', img: '/ai/design-c.jpg' },
-  { id: 'd', name: 'Design D', detail: 'Halter with side slit · satin', img: '/ai/design-d.jpg' },
-]
+type Sample = { id: string; name: string; detail: string; img: string }
+const set = (key: string, details: string[]): Sample[] =>
+  details.map((detail, i) => { const x = 'abcd'[i]; return { id: x, name: `Design ${x.toUpperCase()}`, detail, img: `/ai/${key}-${x}.jpg` } })
+// Demo images per kind of request. Picked from the category, or "new colour" in the text.
+const SETS: Record<string, Sample[]> = {
+  gowns: set('design', ['Halter neck · satin · mint green', 'Halter, draped waist · satin', 'Cowl neck · satin · sage', 'Halter with side slit · satin']),
+  kurtis: set('kurti', ['Round neck · block print · peach', 'Mandarin collar, pockets · sky blue', 'V neck, A-line · mint', 'Notched neck · floral print · lavender']),
+  kids: set('kids', ['Puff sleeves · floral · yellow', 'Peter Pan collar · daisy print · pink', 'Bow waist · big florals · aqua', 'Frill sleeves, tiered · coral']),
+  ethnic: set('ethnic', ['Anarkali · zari border · maroon', 'Straight kurta · zari yoke · emerald', 'Kasavu border · cream and gold', 'Flared gown · zari bodice · royal blue']),
+  recolour: set('new', ['Same halter gown · rose pink', 'Same draped gown · dusty mauve', 'Same cowl gown · navy', 'Same slit gown · lilac']),
+}
+const SET_FOR_CAT: Record<string, string> = { kurtis: 'kurtis', night: 'kurtis', kids: 'kids', ethnic: 'ethnic' }
+const pickSet = (cat: string, text: string) =>
+  /new colou?r|same design|last order/i.test(text) ? 'recolour' : SET_FOR_CAT[cat] ?? 'gowns'
 const IDEAS: { label: string; text: string; cat?: string }[] = [
   { label: 'Party gown', text: 'Mint green satin gown with a halter neck, floor length, for wedding parties. Simple, no heavy work. Sizes M to XXL.', cat: 'gowns' },
   { label: 'Office kurti', text: 'Straight cotton kurti for office wear, pastel colours, small block print, 3/4 sleeves, with pockets. Sizes S to XXL.', cat: 'kurtis' },
@@ -68,7 +76,8 @@ export function AiStudio({ t, picked, notify }: { t: T; picked: string[]; notify
 
   const generate = (shuffle = false) => {
     if (!ready) return
-    const list = shuffle ? [...SAMPLES].sort(() => Math.random() - 0.5) : SAMPLES
+    const base = SETS[pickSet(cat, text)]
+    const list = shuffle ? [...base].sort(() => Math.random() - 0.5) : base
     setDesigns(list.map((d) => ({ ...d, state: 'new' })))
     setMadeFor(buyer)
     setPhase('loading')
@@ -183,7 +192,7 @@ export function AiStudio({ t, picked, notify }: { t: T; picked: string[]; notify
               </div>
               <ul className="ai-grid">
                 {phase === 'loading'
-                  ? SAMPLES.map((d) => <li key={d.id} className="dz skel" aria-hidden="true"><div className="img" /><i /><i /></li>)
+                  ? SETS.gowns.map((d) => <li key={d.id} className="dz skel" aria-hidden="true"><div className="img" /><i /><i /></li>)
                   : designs.map((d) => (
                     <DesignCard key={d.id} d={d} t={t} pcs={pcs}
                       shareHref={wa(`Hi ${madeFor}, a new design idea from Threadora for you: ${d.name}, ${d.detail}. ${text.trim()} Do you like it? Reply and we will make the order.`)}
