@@ -4,6 +4,8 @@ import * as I from './components/Icons'
 import { BundlesPhone, Card, PhoneSms, Rack, Shop, TaskBoard } from './components/Illustrations'
 import { Dashboard } from './Dashboard'
 import './task.css'
+import { hasSupabase } from './lib/supabase'
+import { friendly, loadProfile, saveProfile, sendOtp, signOut, submitForReview, uploadPhoto, verifyOtp, type DraftPatch } from './lib/onboarding'
 
 /* ------------------------------------------------------------------ */
 /* Data                                                                */
@@ -90,7 +92,38 @@ export default function App() {
     return () => clearTimeout(t)
   }, [screen])
 
+  // Supabase: save answers in the background; demo mode keeps them in this browser only
+  const persist = (patch: DraftPatch) => {
+    if (hasSupabase) saveProfile(patch).catch(() => notify('Could not save. Check your internet.'))
+  }
+  const persistDetails = async () => {
+    if (!hasSupabase) return
+    try {
+      let url = photo
+      if (photo?.startsWith('data:')) { url = await uploadPhoto(photo); setPhoto(url) }
+      await saveProfile({ full_name: name.trim(), photo_url: url })
+    } catch { notify('Could not save your details. Check your internet.') }
+  }
+  const afterLogin = async () => {
+    try {
+      const p = await loadProfile()
+      if (p?.full_name) setName(p.full_name)
+      if (p?.photo_url) setPhoto(p.photo_url)
+      if (p?.categories?.length) setCats(p.categories)
+      if (p?.first_task && TASKS.some((x) => x.id === p.first_task)) setTask(p.first_task as TaskId)
+      else if (task) persist({ first_task: task })
+      if (p && (p.status === 'submitted' || p.status === 'approved')) {
+        setSentAt(new Date(p.submitted_at ?? Date.now()))
+        setApprovedAt(p.approved_at ? new Date(p.approved_at) : new Date())
+        go('approved'); return
+      }
+      if (p?.full_name) notify('Welcome back. Continue from where you left.')
+    } catch { notify('Could not load your saved details.') }
+    go('details')
+  }
+
   const restart = () => {
+    if (hasSupabase) signOut().catch(() => {})
     clearDraft()
     setPhone(''); setName(''); setPhoto(null); setCats([]); setResumeTo(null); setSentAt(null); setApprovedAt(null); setTask(null)
     go('splash')
@@ -161,6 +194,7 @@ export default function App() {
             phone={phone}
             onChange={() => go('mobile')}
             onVerified={() => {
+              if (hasSupabase) { afterLogin(); return }
               // Details already sent to the office: logging in again shows the approval, not the setup again
               if (sentAt) { setApprovedAt((a) => a ?? new Date()); go('approved'); return }
               if (resumeTo) { notify('Welcome back. Continue from where you left.'); setResumeTo(null) }
@@ -173,9 +207,10 @@ export default function App() {
           <DetailsScreen
             name={name} setName={setName} photo={photo} setPhoto={setPhoto} phone={phone}
             onBack={() => go('otp')}
-            onNext={() => go('categories')}
+            onNext={() => { persistDetails(); go('categories') }}
             onExit={() => {
               saveDraft({ phone, name, photo, cats })
+              persistDetails().then(() => { if (hasSupabase) signOut().catch(() => {}) })
               setResumeTo('details')
               notify('Saved. Log in with the same number to continue.')
               go('mobile')
@@ -187,8 +222,8 @@ export default function App() {
           <CategoriesScreen
             cats={cats} setCats={setCats}
             onBack={() => go('details')}
-            onNext={() => go('review')}
-            onSkip={() => { setCats([]); go('review') }}
+            onNext={() => { persist({ categories: cats }); go('review') }}
+            onSkip={() => { setCats([]); persist({ categories: [] }); go('review') }}
           />
         )}
         {screen === 'review' && (
@@ -197,7 +232,12 @@ export default function App() {
             onEditName={() => go('details')}
             onEditCats={() => go('categories')}
             onBack={() => go('categories')}
-            onSent={() => { saveDraft({ phone, name, photo, cats }); const now = new Date(); setSentAt(now); setApprovedAt(now); go('approved') }}
+            onSent={async () => {
+              if (hasSupabase) {
+                try { await submitForReview({ full_name: name.trim(), categories: cats, first_task: task }) }
+                catch (e) { notify(friendly(e)); return }
+              }
+              saveDraft({ phone, name, photo, cats }); const now = new Date(); setSentAt(now); setApprovedAt(now); go('approved') }}
           />
         )}
         {screen === 'approved' && (
@@ -267,14 +307,17 @@ function Btn({ loading, loadingText, children, className = 'primary', ...rest }:
   )
 }
 
-/** Runs `fn` after a fake network delay and exposes the busy flag. */
-function useFakeRequest(ms = 1500) {
+/** Runs `fn` with a busy flag. In demo mode (no Supabase) it adds a fake network delay first. */
+function useRequest(ms = 1500) {
   const [busy, setBusy] = useState(false)
-  const timer = useRef<number>()
-  useEffect(() => () => clearTimeout(timer.current), [])
-  const run = (fn: () => void) => {
+  const alive = useRef(true)
+  useEffect(() => { alive.current = true; return () => { alive.current = false } }, [])
+  const run = async (fn: () => void | Promise<void>) => {
     setBusy(true)
-    timer.current = window.setTimeout(() => { setBusy(false); fn() }, ms)
+    try {
+      if (!hasSupabase) await new Promise((r) => setTimeout(r, ms))
+      if (alive.current) await fn()
+    } finally { if (alive.current) setBusy(false) }
   }
   return [busy, run] as const
 }
@@ -328,7 +371,7 @@ function TaskScreen({ task, setTask, onContinue, onSkip }:
 function MobileScreen({ phone, onSent }: { phone: string; onSent: (p: string) => void }) {
   const [value, setValue] = useState(phone)
   const [error, setError] = useState('')
-  const [busy, run] = useFakeRequest()
+  const [busy, run] = useRequest()
 
   const submit = (e: React.FormEvent) => {
     e.preventDefault()
@@ -336,7 +379,10 @@ function MobileScreen({ phone, onSent }: { phone: string; onSent: (p: string) =>
       setError(value.length < 10 ? 'Enter your 10-digit mobile number.' : 'This doesn’t look like an Indian mobile number. Check and try again.')
       return
     }
-    run(() => onSent(value))
+    run(async () => {
+      try { if (hasSupabase) await sendOtp(value); onSent(value) }
+      catch (err) { setError(friendly(err)) }
+    })
   }
 
   return (
@@ -380,7 +426,7 @@ function OtpScreen({ phone, onChange, onVerified, notify }:
   const [seconds, setSeconds] = useState(RESEND_SECONDS)
   const [tries, setTries] = useState(MAX_TRIES)
   const [error, setError] = useState('')
-  const [busy, run] = useFakeRequest()
+  const [busy, run] = useRequest()
   const refs = useRef<(HTMLInputElement | null)[]>([])
   const code = digits.join('')
   const locked = tries === 0
@@ -415,20 +461,26 @@ function OtpScreen({ phone, onChange, onVerified, notify }:
   const verify = (e?: React.FormEvent) => {
     e?.preventDefault()
     if (code.length < 6 || locked) return
-    run(() => {
-      if (code === DEMO_WRONG_CODE) {
+    run(async () => {
+      try {
+        if (hasSupabase) await verifyOtp(phone, code)
+        else if (code === DEMO_WRONG_CODE) throw new Error('invalid code')
+      } catch (err) {
         const left = tries - 1
         setTries(left)
         setError(left > 0
-          ? `That code is wrong. Check the SMS and try again. ${left} ${left === 1 ? 'try' : 'tries'} left.`
+          ? `${friendly(err)} ${left} ${left === 1 ? 'try' : 'tries'} left.`
           : 'Too many wrong tries. Get a new code to try again.')
         setDigits(Array(6).fill(''))
         setFocusTick((n) => n + 1)
-      } else onVerified()
+        return
+      }
+      onVerified()
     })
   }
 
   const resend = () => {
+    if (hasSupabase) sendOtp(phone).catch((err) => notify(friendly(err)))
     setSeconds(RESEND_SECONDS); setTries(MAX_TRIES); setError(''); setDigits(Array(6).fill(''))
     refs.current[0]?.focus()
     notify(`New code sent to +91 ${fmtPhone(phone)}`)
@@ -618,9 +670,9 @@ const catNames = (ids: string[]) => CATEGORIES.filter((c) => ids.includes(c.id))
 
 function ReviewScreen({ name, phone, cats, onEditName, onEditCats, onBack, onSent }: {
   name: string; phone: string; cats: string[]
-  onEditName: () => void; onEditCats: () => void; onBack: () => void; onSent: () => void
+  onEditName: () => void; onEditCats: () => void; onBack: () => void; onSent: () => void | Promise<void>
 }) {
-  const [busy, run] = useFakeRequest()
+  const [busy, run] = useRequest()
   const edit = (fn: () => void) => <button className="link" onClick={fn} disabled={busy}><I.Edit size={13} /> Edit</button>
   const lock = <span className="lock" aria-label="Set by the office"><I.Lock size={14} /></span>
 

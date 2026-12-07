@@ -4,3 +4,5 @@ dist
 .DS_Store
 *.zip
 *.tsbuildinfo
+.env
+.env.local
