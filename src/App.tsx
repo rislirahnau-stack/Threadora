@@ -84,7 +84,7 @@ export default function App() {
   // Auto-advancing screens
   useEffect(() => {
     let t: number | undefined
-    if (screen === 'splash') t = window.setTimeout(() => go('task'), 1500)
+    if (screen === 'splash') t = window.setTimeout(() => go('task'), 2200)
     if (screen === 'opening') t = window.setTimeout(() => go('dashboard'), 2000)
     return () => clearTimeout(t)
   }, [screen])
@@ -97,10 +97,20 @@ export default function App() {
 
   if (screen === 'splash') {
     return (
-      <div className="fullscreen" role="status" aria-label="Loading Threadora">
-        <div className="logo xl">Threadora<span className="dot">.</span></div>
+      <div className="fullscreen splash" role="status" aria-label="Loading Threadora">
+        <svg className="splash-thread" viewBox="0 0 160 56" aria-hidden="true">
+          <path className="track" d="M6 40 C 30 40, 36 12, 60 12 C 80 12, 80 42, 62 42 C 46 42, 52 16, 78 16 C 104 16, 112 36, 148 28" />
+          <path className="draw" pathLength="1" d="M6 40 C 30 40, 36 12, 60 12 C 80 12, 80 42, 62 42 C 46 42, 52 16, 78 16 C 104 16, 112 36, 148 28" />
+          <circle className="knot" cx="148" cy="28" r="5" />
+        </svg>
+        <div className="logo xl splash-logo">
+          {'Threadora'.split('').map((ch, i) => (
+            <span key={i} className="ch" style={{ animationDelay: `${0.35 + i * 0.05}s` }}>{ch}</span>
+          ))}
+          <span className="dot">.</span>
+        </div>
         <p className="tagline">Sell from one connected place</p>
-        <span className="spinner lg" />
+        <div className="splash-bar"><span /></div>
       </div>
     )
   }
