@@ -1,13 +1,13 @@
 import { useEffect, useState } from 'react'
 
-export const SPLASH_MS = 3400
+export const SPLASH_MS = 3600
 const IMGS = ['design-a', 'ethnic-a', 'kurti-b', 'new-c', 'ethnic-c', 'kids-a', 'kurti-c', 'ethnic-d', 'design-c'].map((n) => `/ai/${n}.jpg`)
 const STATUS: [number, string][] = [[0, 'Opening your sales desk'], [40, 'Checking live stock'], [75, 'Syncing orders'], [96, 'Ready']]
 
-type Variant = 'a' | 'b' | 'c' | 'd'
+type Variant = 'a' | 'b' | 'c' | 'd' | 'e'
 const variant = (): Variant => {
   const v = new URLSearchParams(window.location.search).get('loader')
-  return v === 'a' || v === 'b' || v === 'c' ? v : 'd'
+  return v === 'a' || v === 'b' || v === 'c' || v === 'd' ? v : 'e'
 }
 
 /** 0 → 100 over the splash, eased; plus a flag for the exit wipe. */
@@ -38,6 +38,36 @@ export default function Splash() {
   const v = variant()
   const label = `Loading Threadora, ${pct}%`
   const imgIdx = Math.min(IMGS.length - 1, Math.floor(pct / (100 / IMGS.length)))
+
+  if (v === 'e') {
+    // Boutique: arch reveal of the hero illustration, golden thread as the progress bar
+    const word = 'Threadora'
+    return (
+      <div className={`lde ${leaving ? 'out' : ''}`} role="status" aria-label={label}>
+        <div className="lde-col">
+          <div className="lde-hero" aria-hidden="true">
+            <picture>
+              <source srcSet="/splash/boutique.webp" type="image/webp" />
+              <img src="/splash/boutique.jpg" alt="" />
+            </picture>
+            <span className="lde-sheen" />
+          </div>
+          <h1 className="lde-word" aria-hidden="true">
+            {word.split('').map((ch, i) => <span key={i} style={{ animationDelay: `${0.9 + i * 0.045}s` }}>{ch}</span>)}
+            <span className="dot" style={{ animationDelay: `${0.9 + word.length * 0.045 + 0.05}s` }}>.</span>
+          </h1>
+          <p className="lde-tag">Wholesale fashion · Sales desk</p>
+          <div className="lde-thread" aria-hidden="true">
+            <svg viewBox="0 0 300 16" preserveAspectRatio="none">
+              <path d="M2 8 C 40 2, 70 14, 110 8 S 180 2, 220 8 S 280 14, 298 8" className="lde-guide" />
+              <path d="M2 8 C 40 2, 70 14, 110 8 S 180 2, 220 8 S 280 14, 298 8" className="lde-sewn" pathLength={100} style={{ strokeDasharray: `${pct} 100` }} />
+            </svg>
+          </div>
+          <div className="lde-row"><span>{statusFor(pct)}</span><b>{pct}%</b></div>
+        </div>
+      </div>
+    )
+  }
 
   if (v === 'd') {
     // Illustrated: the shop shutter rolls up, dresses slide onto the rack, the sign pops on
