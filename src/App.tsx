@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import Splash, { SPLASH_MS } from './Splash'
+import Opening, { OPENING_MS } from './Opening'
 import * as I from './components/Icons'
 import { BundlesPhone, Card, PhoneSms, Rack, Shop, TaskBoard } from './components/Illustrations'
 import { Dashboard } from './Dashboard'
@@ -91,7 +92,7 @@ export default function App() {
       const session = hasSupabase ? (await supabase!.auth.getSession()).data.session : null
       if (session) { setEmail(session.user.email ?? ''); afterLogin() } else go('task')
     }, SPLASH_MS)
-    if (screen === 'opening') t = window.setTimeout(() => go('dashboard'), 2000)
+    if (screen === 'opening') t = window.setTimeout(() => go('dashboard'), OPENING_MS)
     return () => clearTimeout(t)
   }, [screen])
 
@@ -154,17 +155,7 @@ export default function App() {
     )
   }
 
-  if (screen === 'opening') {
-    return (
-      <div className="fullscreen" role="status">
-        <div className="logo xl">Threadora<span className="dot">.</span></div>
-        <h1>Opening your sales desk</h1>
-        <p className="sub">Your stock, orders and payments are loading.</p>
-        <div className="progress"><span /></div>
-        <p className="hint">Checking live stock in the godown…</p>
-      </div>
-    )
-  }
+  if (screen === 'opening') return <Opening name={name} />
 
   if (screen === 'dashboard') {
     return (

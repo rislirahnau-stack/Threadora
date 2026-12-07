@@ -1,0 +1,48 @@
+/* Second loader: "Opening your sales desk" — isometric Threadora town */
+.op { position: fixed; inset: 0; overflow: hidden; color: #101828;
+  background: linear-gradient(180deg, #cfe9da 0%, #e6f3ec 38%, #f7faf8 100%); }
+.op-copy { position: absolute; z-index: 2; top: clamp(28px, 7vh, 72px); left: clamp(20px, 6vw, 88px); right: 20px; }
+.op-hi { margin: 0 0 12px; font-size: 13px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--brand); animation: opUp .5s both; }
+.op h1 { margin: 0; font-family: var(--font-head); font-weight: 800; letter-spacing: -0.035em; line-height: 1.02; font-size: clamp(36px, 6.4vw, 84px); color: #0f1a14; }
+.op h1 span { display: block; animation: opUp .6s cubic-bezier(.2, .8, .2, 1) both; }
+
+.op-card { position: absolute; z-index: 3; right: clamp(16px, 6vw, 96px); top: clamp(90px, 12vh, 140px); width: min(320px, calc(100vw - 32px));
+  padding: 18px 20px 16px; border-radius: 22px; background: rgba(255, 255, 255, .86); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+  box-shadow: 0 24px 50px -18px rgba(20, 64, 47, .35), 0 0 0 1px rgba(255, 255, 255, .7) inset; animation: opCard .6s .45s cubic-bezier(.2, .9, .3, 1.15) both; }
+.op-card-h { display: flex; justify-content: space-between; align-items: center; font-size: 16px; margin-bottom: 12px; }
+.op-card-h b { font-family: var(--font-head); font-weight: 700; }
+.op-live { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; color: var(--brand); }
+.op-live i { width: 7px; height: 7px; border-radius: 50%; background: #2fb36f; box-shadow: 0 0 0 0 rgba(47, 179, 111, .6); animation: opPulse 1.4s infinite; }
+.op-card ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.op-card li { display: flex; align-items: center; gap: 12px; font-size: 15px; font-weight: 500; animation: opRow .45s cubic-bezier(.2, .9, .3, 1.2) both; }
+.op-card li span { width: 26px; height: 26px; flex: none; border-radius: 50%; display: grid; place-items: center; color: #fff; font-weight: 800; font-size: 14px; }
+.op-card .ok { background: var(--brand); }
+.op-card .due { background: var(--accent); }
+.op-bar { margin-top: 16px; height: 4px; border-radius: 99px; background: var(--brand-subtle); overflow: hidden; }
+.op-bar span { display: block; height: 100%; width: 0; border-radius: 99px; background: var(--brand); animation: opFill 3.1s .3s cubic-bezier(.4, 0, .2, 1) forwards; }
+
+.op-scene { position: absolute; right: -8vw; bottom: -26vh; width: min(1180px, 82vw); height: auto; max-height: 86vh; }
+.op-pop { animation: opPop .55s cubic-bezier(.2, .9, .3, 1.3) both; transform-box: fill-box; transform-origin: 50% 100%; }
+.op-drop { animation: opDrop .45s cubic-bezier(.3, 1.4, .5, 1) both; transform-box: fill-box; transform-origin: 50% 100%; }
+.op-bob { animation: opBob 1.2s ease-in-out infinite alternate; }
+.op-van { animation: opVan 3.4s .2s cubic-bezier(.45, 0, .3, 1) both; }
+.op-shutter { animation: opShutter .3s ease-in both; }
+.op-sign { font: 800 11px/1 var(--font-head); fill: #fff; letter-spacing: .12em; }
+
+@keyframes opUp { from { opacity: 0; transform: translateY(18px); } }
+@keyframes opCard { from { opacity: 0; transform: translateY(24px) scale(.94); } }
+@keyframes opRow { from { opacity: 0; transform: translateX(-10px); } }
+@keyframes opPop { from { opacity: 0; transform: translateY(26px) scale(.9); } }
+@keyframes opDrop { from { opacity: 0; transform: translateY(-40px); } }
+@keyframes opBob { to { transform: translateY(-2px); } }
+@keyframes opVan { from { transform: translate(0, 0); } to { transform: translate(360px, 208px); } }
+@keyframes opShutter { to { opacity: 0; } }
+@keyframes opFill { to { width: 100%; } }
+@keyframes opPulse { 70% { box-shadow: 0 0 0 7px rgba(47, 179, 111, 0); } 100% { box-shadow: 0 0 0 0 rgba(47, 179, 111, 0); } }
+
+@media (max-width: 720px) {
+  .op-card { top: auto; bottom: 47vh; right: 16px; left: 16px; width: auto; padding: 14px 16px; }
+  .op-card li { font-size: 14px; }
+  .op-scene { right: auto; left: 50%; bottom: -3vh; width: 175vw; max-height: 52vh; transform: translateX(-47%); }
+}
+@media (prefers-reduced-motion: reduce) { .op * { animation-duration: .01ms !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; } }
