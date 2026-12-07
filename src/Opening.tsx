@@ -56,18 +56,20 @@ function Shop({ x, y, roof, roofD, stripe, delay }: ShopT & { delay: number }) {
   )
 }
 
-function Person({ x, y, shirt, delay }: { x: number; y: number; shirt: string; delay: number }) {
+function Person({ x, y, shirt, delay, walk = [0, 0] }: { x: number; y: number; shirt: string; delay: number; walk?: [number, number] }) {
   const [px, py] = pt(x, y)
+  const [wx, wy] = pt(walk[0], walk[1])
+  const stroll = { '--sx': `${wx}px`, '--sy': `${wy}px`, animationDelay: `${delay + .5}s` } as CSSProperties
   return (
     <Pop delay={delay}>
-      <g transform={`translate(${px} ${py})`}><g className="op-bob" style={{ animationDelay: `${delay + .4}s` }}>
+      <g transform={`translate(${px} ${py})`}><g className="op-stroll" style={stroll}><g className="op-bob" style={{ animationDelay: `${delay + .4}s` }}>
         <ellipse cx="0" cy="0" rx="6" ry="2.6" fill="rgba(20,64,47,.14)" />
-        <rect x="-3.2" y="-10" width="2.7" height="10" rx="1.3" fill={C.deep} />
-        <rect x=".5" y="-10" width="2.7" height="10" rx="1.3" fill={C.deep} />
+        <g transform="translate(-1.8 -10)"><rect className="op-leg" x="-1.4" y="0" width="2.7" height="10" rx="1.3" fill={C.deep} /></g>
+        <g transform="translate(1.8 -10)"><rect className="op-leg b" x="-1.4" y="0" width="2.7" height="10" rx="1.3" fill={C.deep} /></g>
         <rect x="-4.5" y="-21" width="9" height="12" rx="3" fill={shirt} />
         <circle cx="0" cy="-25.5" r="4.1" fill="#d9a27c" />
         <path d="M-4.3 -26.5 a4.3 4.3 0 0 1 8.6 0z" fill="#2b2b2b" />
-      </g></g>
+      </g></g></g>
     </Pop>
   )
 }
@@ -78,9 +80,11 @@ function Tree({ x, y, delay }: { x: number; y: number; delay: number }) {
     <Pop delay={delay}>
       <g transform={`translate(${px} ${py})`}>
         <ellipse cx="0" cy="0" rx="9" ry="3.4" fill="rgba(20,64,47,.12)" />
-        <rect x="-1.6" y="-16" width="3.2" height="16" rx="1.4" fill="#8a6a4a" />
-        <path d="M0 -44 L12 -14 H-12 Z" fill={C.green} />
-        <path d="M0 -44 L12 -14 H0 Z" fill={C.deep} opacity=".35" />
+        <g className="op-sway" style={{ animationDelay: `${-x * .4}s` }}>
+          <rect x="-1.6" y="-16" width="3.2" height="16" rx="1.4" fill="#8a6a4a" />
+          <path d="M0 -44 L12 -14 H-12 Z" fill={C.green} />
+          <path d="M0 -44 L12 -14 H0 Z" fill={C.deep} opacity=".35" />
+        </g>
       </g>
     </Pop>
   )
@@ -154,28 +158,37 @@ function Scene() {
         <Shop {...shops[2]} delay={.55} />
         <Tree x={1.3} y={6.2} delay={.6} />
 
+        {/* delivery van looping the ring road */}
+        <g className="op-van-in">
+          <g>
+            <IsoBox x={-.45} y={-.25} z={.05} w={.65} d={.5} h={.45} top="#ffffff" left="#f1f5f2" right="#dbe6df" />
+            <IsoBox x={.2} y={-.25} z={.05} w={.3} d={.5} h={.33} top={C.gold} left="#f0bb2b" right={C.amberD} />
+            <polygon points={frontQuad(.25, -.4, .15, .2, .34)} fill={C.green} />
+            <animateMotion dur="7s" begin="1s" repeatCount="indefinite" path="M0.0 85.8 L121.5 156.0 L0.0 226.2 L-121.5 156.0 Z" />
+          </g>
+        </g>
         {/* Threadora hub */}
         <Pop delay={.15}>
           <IsoBox {...hub} top="#fbfdfc" left={C.wallL} right={C.wallR} />
           <polygon points={frontQuad(hub.y + hub.d, hub.x + .35, hub.x + hub.w - .35, .9, 1.7)} fill={C.deep} />
           {[0, 1, 2].map((i) => (
-            <polygon key={i} points={frontQuad(hub.y + hub.d, hub.x + .55 + i * .9, hub.x + 1.2 + i * .9, 1.05, 1.55)} fill="#bfe0f0" />
+            <polygon key={i} points={frontQuad(hub.y + hub.d, hub.x + .55 + i * .9, hub.x + 1.2 + i * .9, 1.05, 1.55)} fill="#bfe0f0" className="op-glow" style={{ animationDelay: `${1.2 + i * .35}s` }} />
           ))}
           <polygon points={frontQuad(hub.y + hub.d, hub.x + 1.35, hub.x + 2.05, 0, .75)} fill={C.green} />
           <polygon points={frontQuad(hub.y + hub.d, hub.x, hub.x + hub.w, hub.h - .12, hub.h)} fill={C.green} />
           <polygon points={sideQuad(hub.x + hub.w, hub.y, hub.y + hub.d, hub.h - .12, hub.h)} fill={C.deep} />
           <polygon points={sideQuad(hub.x + hub.w, hub.y + .35, hub.y + hub.d - .35, .9, 1.7)} fill={C.green} />
           {[0, 1, 2].map((i) => (
-            <polygon key={i} points={sideQuad(hub.x + hub.w, hub.y + .55 + i * .9, hub.y + 1.2 + i * .9, 1.05, 1.55)} fill="#d7eee2" />
+            <polygon key={i} points={sideQuad(hub.x + hub.w, hub.y + .55 + i * .9, hub.y + 1.2 + i * .9, 1.05, 1.55)} fill="#d7eee2" className="op-glow" style={{ animationDelay: `${1.4 + i * .35}s` }} />
           ))}
         </Pop>
         {spools.map(([x, y, col], i) => <Spool key={i} x={x} y={y} z={hub.h} color={col} delay={.75 + i * .08} />)}
 
-        <Person x={3.9} y={11} shirt={C.amber} delay={1.05} />
-        <Person x={11} y={3.6} shirt={C.green} delay={1.15} />
+        <Person x={3.4} y={11} shirt={C.amber} delay={1.05} walk={[1.6, 0]} />
+        <Person x={11} y={3.4} shirt={C.green} delay={1.15} walk={[0, 1.6]} />
         <Shop {...shops[3]} delay={.65} />
         <Tree x={10.8} y={6.6} delay={.7} />
-        <Person x={8} y={11.2} shirt={C.plum} delay={1.25} />
+        <Person x={8.4} y={11.2} shirt={C.plum} delay={1.25} walk={[-1.4, 0]} />
 
         {/* threads: hub spools → every shop */}
         {threads.map((t, i) => (
