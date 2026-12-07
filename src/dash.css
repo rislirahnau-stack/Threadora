@@ -170,6 +170,17 @@
 .otbl .oid { font-weight: 600; color: var(--ink-2); white-space: nowrap; }
 .otbl .onote { color: var(--ink-2); }
 .stage { display: inline-flex !important; align-items: center; gap: 6px; text-transform: capitalize; color: var(--ink) !important; font-weight: 600; font-size: 13.5px !important; }
+.ocards { display: none; list-style: none; margin: 0; padding: 0; }
+.ocards li { display: flex; flex-direction: column; gap: 6px; padding: 14px 0; border-bottom: 1px solid var(--line); }
+.ocards li:last-child { border-bottom: 0; }
+.oc-top { display: flex; align-items: baseline; gap: 8px; }
+.oc-top b { flex: 1; min-width: 0; font-size: 15px; font-weight: 600; }
+.oc-top .oid { font-size: 13px; font-weight: 600; color: var(--ink-3); white-space: nowrap; }
+.oc-meta { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--ink-3); }
+.oc-qty { font-size: 14px; font-weight: 600; }
+.oc-qty.none { font-weight: 500; color: var(--ink-3); }
+.oc-note { font-size: 13.5px; color: var(--ink-2); line-height: 1.5; }
+.oc-note .dpill { margin-right: 4px; }
 .stage i { width: 8px; height: 8px; border-radius: 50%; background: var(--c); }
 .empty, .soon { background: var(--card); border-radius: var(--r-card); padding: 40px 28px; display: grid; justify-items: center; gap: 10px; text-align: center; color: var(--ink-2); }
 .soon { justify-items: start; text-align: left; }
@@ -224,14 +235,8 @@ table.sr { display: block; }
   .hero .stage-art { width: 104px; height: 116px; }
   .dress.big { width: 84px; height: 84px; }
   .otbl-wrap { padding: 4px 16px; }
-  .otbl thead { display: none; }
-  .otbl tr { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; padding: 14px 0; border-bottom: 1px solid var(--line); }
-  .otbl tr:last-child { border-bottom: 0; }
-  .otbl td { border: 0; padding: 0; }
-  .otbl .oid { grid-column: 2; grid-row: 1; font-size: 12.5px; }
-  .otbl td:nth-child(3) { grid-column: 1; }
-  .otbl td[data-l]::before { content: attr(data-l) ': '; color: var(--ink-3); }
-  .otbl .onote { grid-column: 1 / -1; font-size: 13px; }
+  .otbl { display: none; }
+  .ocards { display: block; }
 }
 
 /* Demo restart control: small round button so it does not cover cards */

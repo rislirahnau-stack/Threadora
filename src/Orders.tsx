@@ -60,6 +60,21 @@ export function OrdersPage({ filter, setFilter, query, setQuery, t, onBack }: {
               ))}
             </tbody>
           </table>
+          <ul className="ocards">
+            {list.map((x) => (
+              <li key={x.id}>
+                <div className="oc-top"><b>{x.shop}</b><span className="oid">#{x.id}</span></div>
+                <div className="oc-meta">
+                  <span className="stage" style={{ '--c': dot(x.stage) } as React.CSSProperties}><i />{t(x.stage)}</span>
+                  <span aria-hidden="true">·</span> {x.town}
+                </div>
+                <div className={x.pcs ? 'oc-qty' : 'oc-qty none'}>{x.pcs ? `${x.pcs} pcs · ${x.amount ? inr(x.amount) : '—'}` : t('No quantity yet')}</div>
+                <div className="oc-note">
+                  {x.dispatch && <span className="dpill blue">{x.dispatch === 'bus' ? 'Bus today' : 'Courier today'}</span>} {x.note}
+                </div>
+              </li>
+            ))}
+          </ul>
         </div>
       )}
     </section>
