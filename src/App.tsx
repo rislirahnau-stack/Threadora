@@ -4,7 +4,7 @@ import * as I from './components/Icons'
 import { BundlesPhone, Card, PhoneSms, Rack, Shop, TaskBoard } from './components/Illustrations'
 import { Dashboard } from './Dashboard'
 import './task.css'
-import { hasSupabase } from './lib/supabase'
+import { hasSupabase, supabase } from './lib/supabase'
 import { friendly, loadProfile, saveProfile, sendOtp, signOut, submitForReview, uploadPhoto, verifyOtp, type DraftPatch } from './lib/onboarding'
 
 /* ------------------------------------------------------------------ */
@@ -86,7 +86,11 @@ export default function App() {
   // Auto-advancing screens
   useEffect(() => {
     let t: number | undefined
-    if (screen === 'splash') t = window.setTimeout(() => go('task'), SPLASH_MS)
+    if (screen === 'splash') t = window.setTimeout(async () => {
+      // Opened from the email login link (or still logged in): skip straight past login
+      const session = hasSupabase ? (await supabase!.auth.getSession()).data.session : null
+      if (session) { setEmail(session.user.email ?? ''); afterLogin() } else go('task')
+    }, SPLASH_MS)
     if (screen === 'opening') t = window.setTimeout(() => go('dashboard'), 2000)
     return () => clearTimeout(t)
   }, [screen])
@@ -120,6 +124,22 @@ export default function App() {
     } catch { notify('Could not load your saved details.') }
     go('details')
   }
+
+  // Link clicked in another tab: the waiting login screen continues by itself
+  const screenRef = useRef(screen)
+  screenRef.current = screen
+  const afterLoginRef = useRef(afterLogin)
+  afterLoginRef.current = afterLogin
+  useEffect(() => {
+    if (!hasSupabase) return
+    const { data } = supabase!.auth.onAuthStateChange((event, session) => {
+      if (event === 'SIGNED_IN' && session && (screenRef.current === 'email' || screenRef.current === 'otp')) {
+        setEmail(session.user.email ?? '')
+        setTimeout(() => afterLoginRef.current(), 0)
+      }
+    })
+    return () => data.subscription.unsubscribe()
+  }, [])
 
   const restart = () => {
     if (hasSupabase) signOut().catch(() => {})
@@ -483,17 +503,19 @@ function OtpScreen({ email, onChange, onVerified, notify }:
 
   return (
     <Panel
-      title="Enter the 6-digit code"
+      title={hasSupabase ? 'Check your email' : 'Enter the 6-digit code'}
       lead={
         <span className="sent-to" style={{ flexDirection: 'column', alignItems: 'flex-start', gap: 6 }}>
-          <span>Sent to {email}. Check your inbox and spam folder.</span>
+          <span>{hasSupabase
+            ? <>We sent a login link to <b>{email}</b>. Open the email and tap <b>Log In</b>. This page continues by itself. Check spam if you don't see it.</>
+            : <>Sent to {email}. Check your inbox and spam folder.</>}</span>
           <button type="button" className="link" onClick={onChange}><I.Edit size={13} /> Change email</button>
         </span>
       }
     >
       <form className="card" onSubmit={verify}>
         <div className="field">
-          <label className="label" id="otp-label">6-digit code</label>
+          <label className="label" id="otp-label">{hasSupabase ? 'Got a 6-digit code instead? Enter it here' : '6-digit code'}</label>
           <div className={`otp ${error ? 'error' : ''}`} role="group" aria-labelledby="otp-label">
             {digits.map((d, i) => (
               <input

@@ -32,9 +32,9 @@ export function friendly(e: unknown): string {
 
 /* ---------------- Auth ---------------- */
 
-/** Emails a 6-digit code (needs {{ .Token }} in the Supabase "Magic Link" email template). */
+/** Emails a login link (and a 6-digit code if the email template has {{ .Token }}). */
 export async function sendOtp(email: string) {
-  const { error } = await db().auth.signInWithOtp({ email, options: { shouldCreateUser: true } })
+  const { error } = await db().auth.signInWithOtp({ email, options: { shouldCreateUser: true, emailRedirectTo: window.location.origin } })
   if (error) throw error
 }
 
