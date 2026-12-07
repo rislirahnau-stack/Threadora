@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react'
 import Splash, { SPLASH_MS } from './Splash'
 import Opening, { OPENING_MS } from './Opening'
 import * as I from './components/Icons'
-import { BundlesPhone, Card, PhoneSms, Rack, Shop, TaskBoard } from './components/Illustrations'
+import { BundlesPhone, Card, PhoneSms, Rack, Shop, ShopOpen, TaskBoard } from './components/Illustrations'
 import { Dashboard } from './Dashboard'
 import './task.css'
 import { hasSupabase, supabase } from './lib/supabase'
@@ -169,7 +169,7 @@ export default function App() {
   const step = ({ task: 1, email: 2, otp: 2, details: 3, categories: 4, review: 5 } as Record<string, number>)[screen] ?? 6
   const art: Record<string, ReactNode> = {
     task: <TaskBoard />, email: <Shop />, otp: <PhoneSms />, details: <Card />, categories: <Rack />,
-    review: <BundlesPhone sent />, approved: <BundlesPhone />, ready: <Shop />,
+    review: <BundlesPhone sent />, approved: <BundlesPhone />, ready: <ShopOpen />,
   }
 
   return (
@@ -272,7 +272,7 @@ export default function App() {
 
 const STEPS = [
   { t: 'Your work', d: 'Orders, stock or payments' },
-  { t: 'Verify email', d: 'Code sent to your email' },
+  { t: 'Verify email', d: hasSupabase ? 'Login link sent to your email' : 'Code sent to your email' },
   { t: 'Your details', d: 'Name and photo' },
   { t: 'Categories', d: 'What you sell' },
   { t: 'Review & submit', d: 'Send to the office' },

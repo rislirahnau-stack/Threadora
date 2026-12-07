@@ -71,5 +71,5 @@
 @keyframes opStep { 0% { opacity: 0; transform: translateY(8px); } 20%, 80% { opacity: 1; transform: none; } 100% { opacity: 0; transform: translateY(-8px); } }
 @keyframes opStepLast { 0% { opacity: 0; transform: translateY(8px); } 20%, 100% { opacity: 1; transform: none; } }
 
-@media (max-width: 720px) { .op-cloud.c2, .op-cloud.c3 { display: none; } }
+@media (max-width: 720px) { .op-cloud.c2, .op-cloud.c3 { display: none; } .op-card { margin-top: calc((var(--cw) - 48px) * .44); } }
 @media (prefers-reduced-motion: reduce) { .op * { animation-duration: .01ms !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; } }

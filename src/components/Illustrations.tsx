@@ -140,3 +140,34 @@ export function TaskBoard() {
     </svg>
   )
 }
+
+/** "Account ready": the shop with an OPEN sign, a tick badge and a little confetti. */
+export function ShopOpen() {
+  return (
+    <svg viewBox="30 0 168 133" role="img" aria-label="Your shop is open">
+      <ellipse cx="110" cy="128" rx="74" ry="3" fill={F} />
+      <rect x="54" y="52" width="112" height="74" fill="#EEF1EF" />
+      <path d="M44 30h132l8 24H36z" fill={D} />
+      {[0, 1, 2, 3, 4, 5, 6].map((i) => (
+        <path key={i} d={`M${50 + i * 18} 30h9l-2 24h-9z`} fill="#fff" />
+      ))}
+      <path d="M36 54c0 6 6 9 10 9s10-3 10-9 6 9 12 9 10-3 10-9 6 9 12 9 10-3 10-9 6 9 12 9 10-3 10-9 6 9 12 9 10-3 10-9 6 9 12 9 10-3 10-9 6 9 12 9 8-3 8-9z" fill={D} />
+      <rect x="66" y="76" width="26" height="40" fill="#fff" />
+      <rect x="70" y="80" width="9" height="32" fill={O} />
+      <rect x="81" y="80" width="9" height="32" fill={G} />
+      <rect x="118" y="72" width="34" height="54" fill={D} />
+      <circle cx="146" cy="100" r="2" fill={O} />
+      <path d="M128 72l7-6 7 6" fill="none" stroke={S} strokeWidth="1.5" />
+      <rect x="123" y="78" width="24" height="11" rx="2.5" fill={Y} />
+      <text x="135" y="86.2" textAnchor="middle" fontSize="7" fontWeight="800" fill={D} fontFamily="Manrope, sans-serif">OPEN</text>
+      <rect x="44" y="124" width="132" height="4" rx="2" fill={S} />
+      <circle cx="178" cy="22" r="13" fill={G} />
+      <path d="M172 22.5l4 4 8-8.5" fill="none" stroke="#fff" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
+      <rect x="40" y="10" width="6" height="3" rx="1.5" fill={O} transform="rotate(-30 43 11)" />
+      <circle cx="62" cy="6" r="2.5" fill={L} />
+      <rect x="150" y="4" width="6" height="3" rx="1.5" fill={Y} transform="rotate(25 153 5)" />
+      <circle cx="194" cy="46" r="2" fill={O} />
+      <rect x="32" y="34" width="5" height="3" rx="1.5" fill={G} transform="rotate(40 34 35)" />
+    </svg>
+  )
+}
