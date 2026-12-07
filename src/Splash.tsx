@@ -1,13 +1,13 @@
 import { useEffect, useState } from 'react'
 
-export const SPLASH_MS = 3600
+export const SPLASH_MS = (new URLSearchParams(window.location.search).get('loader') || 'f') === 'f' ? 2500 : 3600
 const IMGS = ['design-a', 'ethnic-a', 'kurti-b', 'new-c', 'ethnic-c', 'kids-a', 'kurti-c', 'ethnic-d', 'design-c'].map((n) => `/ai/${n}.jpg`)
 const STATUS: [number, string][] = [[0, 'Opening your sales desk'], [40, 'Checking live stock'], [75, 'Syncing orders'], [96, 'Ready']]
 
-type Variant = 'a' | 'b' | 'c' | 'd' | 'e'
+type Variant = 'a' | 'b' | 'c' | 'd' | 'e' | 'f'
 const variant = (): Variant => {
   const v = new URLSearchParams(window.location.search).get('loader')
-  return v === 'a' || v === 'b' || v === 'c' || v === 'd' ? v : 'e'
+  return v === 'a' || v === 'b' || v === 'c' || v === 'd' || v === 'e' ? v : 'f'
 }
 
 /** 0 → 100 over the splash, eased; plus a flag for the exit wipe. */
@@ -38,6 +38,26 @@ export default function Splash() {
   const v = variant()
   const label = `Loading Threadora, ${pct}%`
   const imgIdx = Math.min(IMGS.length - 1, Math.floor(pct / (100 / IMGS.length)))
+
+  if (v === 'f') {
+    // Logo motion: a needle drops in, a golden thread sews through it into the mark, the wordmark slides out, circle wipe into the app
+    return (
+      <div className="ldf" role="status" aria-label="Loading Threadora">
+        <div className="ldf-lockup" aria-hidden="true">
+          <svg className="ldf-mark" viewBox="0 0 120 120">
+            <g className="ldf-needle">
+              <path d="M60 22c3.4 0 5 2.2 5 5.5v63L60 108l-5-17.5v-63c0-3.3 1.6-5.5 5-5.5z" fill="#fff" />
+              <ellipse cx="60" cy="34" rx="2" ry="5.5" fill="#14402f" />
+            </g>
+            <path className="ldf-thread" pathLength={100}
+              d="M22 46 C 14 40, 16 30, 26 31 C 40 33, 50 35, 60 34 S 88 31, 104 33 C 110 34, 112 40, 106 44" />
+          </svg>
+          <span className="ldf-word">Threadora<span className="dot">.</span></span>
+        </div>
+        <div className="ldf-wipe" />
+      </div>
+    )
+  }
 
   if (v === 'e') {
     // Boutique: arch reveal of the hero illustration, golden thread as the progress bar
