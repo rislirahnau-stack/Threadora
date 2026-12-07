@@ -5,7 +5,8 @@ export const OPENING_MS = 3600
 
 /* ---------- tiny isometric helper (1 unit = 26px) ---------- */
 const CX = 22.5, CY = 13, CZ = 26
-const iso = (x: number, y: number, z = 0) => `${((x - y) * CX).toFixed(1)},${((x + y) * CY - z * CZ).toFixed(1)}`
+const pt = (x: number, y: number, z = 0): [number, number] => [(x - y) * CX, (x + y) * CY - z * CZ]
+const iso = (x: number, y: number, z = 0) => pt(x, y, z).map((n) => n.toFixed(1)).join(',')
 const poly = (pts: [number, number, number?][]) => pts.map(([x, y, z]) => iso(x, y, z ?? 0)).join(' ')
 
 type Box = { x: number; y: number; z?: number; w: number; d: number; h: number; top: string; left: string; right: string }
@@ -18,166 +19,185 @@ function IsoBox({ x, y, z = 0, w, d, h, top, left, right }: Box) {
     </>
   )
 }
-/** Rectangle on the front (y = const) face, spanning x0..x1 and z0..z1 */
 const frontQuad = (y: number, x0: number, x1: number, z0: number, z1: number) => poly([[x0, y, z0], [x1, y, z0], [x1, y, z1], [x0, y, z1]])
-/** Rectangle on the side (x = const) face, spanning y0..y1 and z0..z1 */
 const sideQuad = (x: number, y0: number, y1: number, z0: number, z1: number) => poly([[x, y0, z0], [x, y1, z0], [x, y1, z1], [x, y0, z1]])
 
 const C = {
-  wallTop: '#ffffff', wallL: '#eef4f0', wallR: '#d9e6de', green: '#1F7A4D', deep: '#14402F', amber: '#DE8A19', amberD: '#B86F10',
-  gold: '#E3A80F', mint: '#8FC3A5', road: '#e4ebe6', plot: 'rgba(31,122,77,.07)',
+  wallTop: '#ffffff', wallL: '#f3f6f4', wallR: '#dde8e1', green: '#1F7A4D', deep: '#14402F', amber: '#DE8A19', amberD: '#B86F10',
+  gold: '#E3A80F', mint: '#8FC3A5', plum: '#8c5aa8',
 }
 
 function Pop({ delay, children, className = 'op-pop' }: { delay: number; children: ReactNode; className?: string }) {
   return <g className={className} style={{ animationDelay: `${delay}s` } as CSSProperties}>{children}</g>
 }
 
-function Shop({ x, y, delay }: { x: number; y: number; delay: number }) {
-  const w = 3.2, d = 3, h = 2, r = 1.1, ym = y + d / 2
+type ShopT = { x: number; y: number; roof: string; roofD: string; stripe: string }
+const SW = 2.4, SD = 2.2, SH = 1.5, SR = .8
+const shopPeak = (s: ShopT) => pt(s.x + SW / 2, s.y + SD / 2, SH + SR)
+
+function Shop({ x, y, roof, roofD, stripe, delay }: ShopT & { delay: number }) {
+  const w = SW, d = SD, h = SH, r = SR, ym = y + d / 2
   return (
     <Pop delay={delay}>
-      <polygon points={poly([[x - .5, y - .5], [x + w + .5, y - .5], [x + w + .5, y + d + .6], [x - .5, y + d + .6]])} fill={C.plot} stroke={C.green} strokeDasharray="5 4" strokeOpacity=".45" />
       <IsoBox x={x} y={y} w={w} d={d} h={h} top={C.wallTop} left={C.wallL} right={C.wallR} />
-      {/* windows + door */}
-      <polygon points={frontQuad(y + d, x + .35, x + 1.05, .9, 1.6)} fill={C.gold} />
-      <polygon points={frontQuad(y + d, x + 2.15, x + 2.85, .9, 1.6)} fill={C.gold} />
-      <polygon points={frontQuad(y + d, x + 1.3, x + 1.9, 0, 1.25)} fill={C.deep} />
-      <polygon points={sideQuad(x + w, y + .5, y + 1.3, .9, 1.6)} fill={C.gold} opacity=".85" />
-      <polygon points={sideQuad(x + w, y + 1.7, y + 2.5, .9, 1.6)} fill={C.gold} opacity=".85" />
-      {/* awning */}
-      {[0, 1, 2, 3, 4, 5, 6, 7].map((i) => (
-        <polygon key={i} points={poly([[x + i * .4, y + d, 1.85], [x + (i + 1) * .4, y + d, 1.85], [x + (i + 1) * .4, y + d + .55, 1.55], [x + i * .4, y + d + .55, 1.55]])}
-          fill={i % 2 ? '#fff' : C.green} />
+      <polygon points={frontQuad(y + d, x + .3, x + .85, .65, 1.15)} fill="#bfe0f0" />
+      <polygon points={frontQuad(y + d, x + 1.55, x + 2.1, .65, 1.15)} fill="#bfe0f0" />
+      <polygon points={frontQuad(y + d, x + .98, x + 1.42, 0, .95)} fill={C.deep} />
+      <polygon points={sideQuad(x + w, y + .6, y + 1.6, .65, 1.15)} fill="#bfe0f0" opacity=".8" />
+      {[0, 1, 2, 3, 4, 5].map((i) => (
+        <polygon key={i} points={poly([[x + i * .4, y + d, 1.38], [x + (i + 1) * .4, y + d, 1.38], [x + (i + 1) * .4, y + d + .42, 1.15], [x + i * .4, y + d + .42, 1.15]])}
+          fill={i % 2 ? '#fff' : stripe} />
       ))}
-      {/* gable roof */}
-      <polygon points={poly([[x - .1, y - .1, h], [x + w + .1, y - .1, h], [x + w + .1, ym, h + r], [x - .1, ym, h + r]])} fill={C.amberD} />
+      <polygon points={poly([[x - .08, y - .08, h], [x + w + .08, y - .08, h], [x + w + .08, ym, h + r], [x - .08, ym, h + r]])} fill={roofD} />
       <polygon points={poly([[x + w, y, h], [x + w, y + d, h], [x + w, ym, h + r]])} fill={C.wallR} />
-      <polygon points={poly([[x - .1, ym, h + r], [x + w + .1, ym, h + r], [x + w + .1, y + d + .15, h], [x - .1, y + d + .15, h]])} fill={C.amber} />
+      <polygon points={poly([[x - .08, ym, h + r], [x + w + .08, ym, h + r], [x + w + .08, y + d + .1, h], [x - .08, y + d + .1, h]])} fill={roof} />
     </Pop>
   )
 }
 
-function Person({ x, y, vest, delay }: { x: number; y: number; vest: string; delay: number }) {
-  const [px, py] = iso(x, y).split(',').map(Number)
+function Person({ x, y, shirt, delay }: { x: number; y: number; shirt: string; delay: number }) {
+  const [px, py] = pt(x, y)
   return (
     <Pop delay={delay}>
       <g transform={`translate(${px} ${py})`}><g className="op-bob" style={{ animationDelay: `${delay + .4}s` }}>
-        <ellipse cx="0" cy="0" rx="7" ry="3" fill="rgba(20,64,47,.12)" />
-        <rect x="-3.6" y="-12" width="3" height="12" rx="1.4" fill={C.deep} />
-        <rect x=".6" y="-12" width="3" height="12" rx="1.4" fill={C.deep} />
-        <rect x="-5" y="-25" width="10" height="14" rx="3" fill={vest} />
-        <circle cx="0" cy="-30" r="4.6" fill="#e9b58f" />
-        <path d="M-5 -31 a5 5 0 0 1 10 0z" fill={C.deep} />
+        <ellipse cx="0" cy="0" rx="6" ry="2.6" fill="rgba(20,64,47,.14)" />
+        <rect x="-3.2" y="-10" width="2.7" height="10" rx="1.3" fill={C.deep} />
+        <rect x=".5" y="-10" width="2.7" height="10" rx="1.3" fill={C.deep} />
+        <rect x="-4.5" y="-21" width="9" height="12" rx="3" fill={shirt} />
+        <circle cx="0" cy="-25.5" r="4.1" fill="#d9a27c" />
+        <path d="M-4.3 -26.5 a4.3 4.3 0 0 1 8.6 0z" fill="#2b2b2b" />
       </g></g>
     </Pop>
   )
 }
 
 function Tree({ x, y, delay }: { x: number; y: number; delay: number }) {
-  const [px, py] = iso(x, y).split(',').map(Number)
+  const [px, py] = pt(x, y)
   return (
     <Pop delay={delay}>
       <g transform={`translate(${px} ${py})`}>
-        <ellipse cx="0" cy="0" rx="11" ry="4" fill="rgba(20,64,47,.1)" />
-        <rect x="-1.8" y="-22" width="3.6" height="22" rx="1.5" fill="#8a6a4a" />
-        <circle cx="0" cy="-30" r="12" fill={C.mint} />
-        <circle cx="-5" cy="-36" r="7" fill="#a9d4bb" />
+        <ellipse cx="0" cy="0" rx="9" ry="3.4" fill="rgba(20,64,47,.12)" />
+        <rect x="-1.6" y="-16" width="3.2" height="16" rx="1.4" fill="#8a6a4a" />
+        <path d="M0 -44 L12 -14 H-12 Z" fill={C.green} />
+        <path d="M0 -44 L12 -14 H0 Z" fill={C.deep} opacity=".35" />
+      </g>
+    </Pop>
+  )
+}
+
+/** A thread spool standing on the hub roof */
+function Spool({ x, y, z, color, delay }: { x: number; y: number; z: number; color: string; delay: number }) {
+  const [px, py] = pt(x, y, z)
+  return (
+    <Pop delay={delay}>
+      <g transform={`translate(${px} ${py})`}>
+        <ellipse cx="0" cy="0" rx="10" ry="5" fill="#c9a374" />
+        <rect x="-7.5" y="-22" width="15" height="21" fill={color} />
+        <rect x="-7.5" y="-22" width="15" height="21" fill="url(#opSpoolShade)" />
+        <ellipse cx="0" cy="-22" rx="10" ry="5" fill="#dcbb8f" />
+        <ellipse cx="0" cy="-22" rx="2.6" ry="1.3" fill="#9c7a52" />
       </g>
     </Pop>
   )
 }
 
 function Scene() {
-  // Godown
-  const g = { x: 1, y: 1.5, w: 6, d: 4, h: 2.6 }
-  const bundles: [number, number, number, string][] = [
-    [1.4, 6.2, 0, C.green], [2.3, 6.2, 0, C.amber], [1.4, 6.2, .7, C.gold], [3.2, 6.2, 0, C.mint], [2.3, 6.2, .7, C.green],
+  const hub = { x: 4.3, y: 4.3, w: 3.4, d: 3.4, h: 2.3 }
+  const shops: ShopT[] = [
+    { x: .4, y: .4, roof: C.amber, roofD: C.amberD, stripe: C.amber },
+    { x: 9, y: .8, roof: C.green, roofD: C.deep, stripe: C.green },
+    { x: .8, y: 9, roof: C.plum, roofD: '#6b3f85', stripe: C.plum },
+    { x: 9, y: 9, roof: C.gold, roofD: '#b8860b', stripe: C.gold },
   ]
+  const spools: [number, number, string][] = [[5.1, 5.1, C.amber], [6.9, 5.1, C.green], [5.1, 6.9, C.plum], [6.9, 6.9, C.gold]]
+  const threads = shops.map((s, i) => {
+    const [sx, sy0] = pt(spools[i][0], spools[i][1], hub.h)
+    const sy = sy0 - 20
+    const [ex, ey] = i === 0 ? pt(s.x + SW + .08, s.y + SD / 2, SH + SR) : shopPeak(s)
+    // side shops arc up and over; back/front shops swing out sideways so threads don't cross the hub
+    const bend = [[40, -60], [0, -70], [0, -70], [150, 20]][i]
+    const cx = (sx + ex) / 2 + bend[0], cy = Math.min(sy, ey) + bend[1]
+    return { d: `M${sx.toFixed(1)} ${sy.toFixed(1)} Q${cx.toFixed(1)} ${cy.toFixed(1)} ${ex.toFixed(1)} ${ey.toFixed(1)}`, color: spools[i][2] }
+  })
+  const [shx, shy] = pt(6, 6, -1.4)
+
   return (
-    <svg className="op-scene" viewBox="-250 -40 820 560" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
-      {/* road */}
-      <polygon points={poly([[-6, 9], [28, 9], [28, 11.2], [-6, 11.2]])} fill={C.road} />
-      {Array.from({ length: 17 }, (_, i) => (
-        <polygon key={i} points={poly([[-6 + i * 2, 10.02], [-5.2 + i * 2, 10.02], [-5.2 + i * 2, 10.18], [-6 + i * 2, 10.18]])} fill="#fff" />
-      ))}
+    <svg className="op-scene" viewBox="-300 -70 600 460" aria-hidden="true">
+      <defs>
+        <linearGradient id="opSpoolShade" x1="0" x2="1">
+          <stop offset="0" stopColor="#fff" stopOpacity=".28" /><stop offset=".55" stopColor="#fff" stopOpacity="0" /><stop offset="1" stopColor="#000" stopOpacity=".18" />
+        </linearGradient>
+      </defs>
 
-      <Tree x={-1.5} y={2} delay={.15} />
-      <Tree x={8.6} y={0} delay={.3} />
+      <ellipse className="op-shadow" cx={shx} cy={shy + 40} rx="230" ry="34" fill="rgba(20,64,47,.12)" />
 
-      {/* godown */}
-      <Pop delay={.05}>
-        <polygon points={poly([[g.x - .6, g.y - .6], [g.x + g.w + .6, g.y - .6], [g.x + g.w + .6, g.y + g.d + 2.2], [g.x - .6, g.y + g.d + 2.2]])} fill={C.plot} stroke={C.green} strokeDasharray="5 4" strokeOpacity=".45" />
-        <IsoBox {...g} top="#f6faf7" left={C.wallL} right={C.wallR} />
-        <polygon points={frontQuad(g.y + g.d, g.x + 1.6, g.x + 4.4, 0, 1.55)} fill={C.deep} />
-        {[[1.9, C.amber], [2.6, C.green], [3.3, C.gold], [4.0, C.mint]].map(([xx, col]) => (
-          <polygon key={xx as number} points={frontQuad(g.y + g.d, g.x + (xx as number) - .3, g.x + (xx as number) + .25, 0, .7)} fill={col as string} />
-        ))}
-        {[0, 1, 2, 3, 4, 5].map((i) => (
-          <polygon key={i} points={frontQuad(g.y + g.d, g.x + 1.6, g.x + 4.4, .25 * i, .25 * i + .17)} fill={i % 2 ? '#c9d8cf' : '#b8cbbf'} className="op-shutter" style={{ animationDelay: `${1 + (5 - i) * .06}s` }} />
-        ))}
-        <polygon points={frontQuad(g.y + g.d, g.x + 1.6, g.x + 4.4, 0, 1.55)} fill="none" stroke={C.deep} strokeWidth="1.5" />
-        {[.6, 1.6, 2.6, 3.4].map((yy) => <polygon key={yy} points={sideQuad(g.x + g.w, g.y + yy - .25, g.y + yy + .25, 1.6, 2.15)} fill={C.green} />)}
-        <polygon points={frontQuad(g.y + g.d, g.x + 1.3, g.x + 4.7, 1.95, 2.45)} fill={C.deep} />
-      </Pop>
-
-      {/* bundles popping out of the godown */}
-      {bundles.map(([x, y, z, col], i) => (
-        <Pop key={i} delay={.9 + i * .14} className="op-drop">
-          <IsoBox x={x} y={y} z={z} w={.8} d={.8} h={.7} top={col} left={col} right={col} />
-          <polygon points={poly([[x, y, z + .7], [x + .8, y, z + .7], [x + .8, y + .8, z + .7], [x, y + .8, z + .7]])} fill="rgba(255,255,255,.35)" />
-          <polygon points={poly([[x + .8, y, z], [x + .8, y + .8, z], [x + .8, y + .8, z + .7], [x + .8, y, z + .7]])} fill="rgba(0,0,0,.14)" />
+      <g className="op-float">
+        {/* island */}
+        <Pop delay={0}>
+          <IsoBox x={0} y={0} z={-1} w={12} d={12} h={1} top="#e3f1e8" left="#9cc9ae" right="#77ad8e" />
+          <polygon points={poly([[.25, .25], [11.75, .25], [11.75, 11.75], [.25, 11.75]])} fill="none" stroke="#ffffff" strokeOpacity=".7" strokeDasharray="6 5" />
         </Pop>
-      ))}
 
-      <Shop x={10} y={3.6} delay={.35} />
-      <Shop x={15.2} y={3.6} delay={.55} />
+        <Shop {...shops[0]} delay={.35} />
+        <Tree x={4.2} y={1.2} delay={.5} />
+        <Shop {...shops[1]} delay={.45} />
+        <Shop {...shops[2]} delay={.55} />
+        <Tree x={1.3} y={6.2} delay={.6} />
 
-      <Person x={4.6} y={7.3} vest={C.amber} delay={1.1} />
-      <Person x={11.2} y={7.6} vest={C.green} delay={1.3} />
-      <Person x={17.6} y={7.8} vest={C.gold} delay={1.5} />
+        {/* Threadora hub */}
+        <Pop delay={.15}>
+          <IsoBox {...hub} top="#fbfdfc" left={C.wallL} right={C.wallR} />
+          <polygon points={frontQuad(hub.y + hub.d, hub.x + .35, hub.x + hub.w - .35, .9, 1.7)} fill={C.deep} />
+          {[0, 1, 2].map((i) => (
+            <polygon key={i} points={frontQuad(hub.y + hub.d, hub.x + .55 + i * .9, hub.x + 1.2 + i * .9, 1.05, 1.55)} fill="#bfe0f0" />
+          ))}
+          <polygon points={frontQuad(hub.y + hub.d, hub.x + 1.35, hub.x + 2.05, 0, .75)} fill={C.green} />
+          <polygon points={sideQuad(hub.x + hub.w, hub.y + .35, hub.y + hub.d - .35, .9, 1.7)} fill={C.green} />
+          {[0, 1, 2].map((i) => (
+            <polygon key={i} points={sideQuad(hub.x + hub.w, hub.y + .55 + i * .9, hub.y + 1.2 + i * .9, 1.05, 1.55)} fill="#d7eee2" />
+          ))}
+        </Pop>
+        {spools.map(([x, y, col], i) => <Spool key={i} x={x} y={y} z={hub.h} color={col} delay={.75 + i * .08} />)}
 
-      <Tree x={20.5} y={2.5} delay={.7} />
-      <Tree x={21.5} y={13} delay={.8} />
-      <Tree x={6} y={13.2} delay={.6} />
+        <Person x={3.9} y={11} shirt={C.amber} delay={1.05} />
+        <Person x={11} y={3.6} shirt={C.green} delay={1.15} />
+        <Shop {...shops[3]} delay={.65} />
+        <Tree x={10.8} y={6.6} delay={.7} />
+        <Person x={8} y={11.2} shirt={C.plum} delay={1.25} />
 
-      {/* delivery van driving along the road */}
-      <g className="op-van">
-        <IsoBox x={-4} y={9.35} z={.15} w={1.9} d={1.1} h={1.05} top="#ffffff" left="#f1f5f2" right="#dfe8e2" />
-        <polygon points={frontQuad(10.45, -3.85, -2.25, .45, .85)} fill={C.green} />
-        <IsoBox x={-2.1} y={9.35} z={.15} w={.8} d={1.1} h={.8} top={C.gold} left="#f0bb2b" right={C.amberD} />
-        <polygon points={sideQuad(-1.3, 9.5, 10.3, .5, .85)} fill="#bfe0f0" />
-        {[[-3.5], [-1.8]].map(([wx]) => (
-          <ellipse key={wx} cx={Number(iso(wx, 10.45, .12).split(',')[0])} cy={Number(iso(wx, 10.45, .12).split(',')[1])} rx="5" ry="5" fill={C.deep} />
+        {/* threads: hub spools → every shop */}
+        {threads.map((t, i) => (
+          <g key={i}>
+            <path d={t.d} fill="none" stroke={t.color} strokeWidth="2.4" strokeLinecap="round" pathLength={1}
+              className="op-thread" style={{ animationDelay: `${1 + i * .15}s` }} />
+            {[0, .55].map((off) => (
+              <circle key={off} r="5" fill="#fff" stroke={t.color} strokeWidth="2.5" opacity="0">
+                <animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.1;.85;1" dur="1.4s" begin={`${1.7 + i * .15 + off}s`} repeatCount="indefinite" />
+                <animateMotion dur="1.4s" begin={`${1.7 + i * .15 + off}s`} repeatCount="indefinite" path={t.d} />
+              </circle>
+            ))}
+          </g>
         ))}
       </g>
     </svg>
   )
 }
 
+const STEPS = ['Syncing your stock', 'Loading today’s orders', 'Checking payments']
+
 export default function Opening({ name }: { name: string }) {
   const first = name.trim().split(/\s+/)[0]
   return (
     <div className="op" role="status" aria-label="Opening your sales desk">
+      <Scene />
       <div className="op-copy">
-        <p className="op-hi">{first ? `Welcome, ${first}` : 'Welcome'}</p>
-        <h1>
-          <span style={{ animationDelay: '.05s' }}>Every shop.</span>
-          <span style={{ animationDelay: '.18s' }}>Every order.</span>
-          <span style={{ animationDelay: '.31s' }}>One sales desk.</span>
-        </h1>
-      </div>
-
-      <div className="op-card">
-        <div className="op-card-h"><b>Your sales desk</b><span className="op-live"><i />Live</span></div>
-        <ul>
-          <li style={{ animationDelay: '1.0s' }}><span className="ok">✓</span>Stock synced · 1,240 pcs</li>
-          <li style={{ animationDelay: '1.5s' }}><span className="ok">✓</span>6 orders ready to pack</li>
-          <li style={{ animationDelay: '2.0s' }}><span className="due">!</span>3 payments due today</li>
-        </ul>
+        <p className="op-hi">{first ? `Hi ${first} 👋` : 'Hi there 👋'}</p>
+        <h1>Opening your sales desk</h1>
+        <div className="op-steps" aria-hidden="true">
+          {STEPS.map((s, i) => <span key={s} style={{ animationDelay: `${.4 + i * 1}s` }}>{s}…</span>)}
+        </div>
         <div className="op-bar"><span /></div>
       </div>
-
-      <Scene />
     </div>
   )
 }
