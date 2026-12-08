@@ -81,9 +81,10 @@ function Tree({ x, y, delay }: { x: number; y: number; delay: number }) {
       <g transform={`translate(${px} ${py})`}>
         <ellipse cx="0" cy="0" rx="9" ry="3.4" fill="rgba(20,64,47,.12)" />
         <g className="op-sway" style={{ animationDelay: `${-x * .4}s` }}>
-          <rect x="-1.6" y="-16" width="3.2" height="16" rx="1.4" fill="#8a6a4a" />
-          <path d="M0 -44 L12 -14 H-12 Z" fill={C.green} />
-          <path d="M0 -44 L12 -14 H0 Z" fill={C.deep} opacity=".35" />
+          <rect x="-1.5" y="-14" width="3" height="14" rx="1.4" fill="#8a6a4a" />
+          <ellipse cx="0" cy="-26" rx="9.5" ry="13" fill="#2f8f5f" />
+          <path d="M0 -39 A9.5 13 0 0 1 0 -13 Z" fill={C.deep} opacity=".28" />
+          <ellipse cx="-3.4" cy="-31" rx="3" ry="4.2" fill="#fff" opacity=".16" />
         </g>
       </g>
     </Pop>
@@ -152,12 +153,6 @@ function Scene() {
           {[0, 1, 2, 3, 4, 5, 6, 7].map((i) => <polygon key={i} points={poly([[3.2 + i * .75, 3.25], [3.55 + i * .75, 3.25], [3.55 + i * .75, 3.35], [3.2 + i * .75, 3.35]])} fill="#e2d8c4" />)}
         </Pop>
 
-        <Shop {...shops[0]} delay={.35} />
-        <Tree x={4.2} y={1.2} delay={.5} />
-        <Shop {...shops[1]} delay={.45} />
-        <Shop {...shops[2]} delay={.55} />
-        <Tree x={1.3} y={6.2} delay={.6} />
-
         {/* delivery van looping the ring road */}
         <g className="op-van-in">
           <g>
@@ -170,6 +165,12 @@ function Scene() {
             <animateMotion dur="7s" begin="1s" repeatCount="indefinite" path="M0.0 85.8 L121.5 156.0 L0.0 226.2 L-121.5 156.0 Z" />
           </g>
         </g>
+        <Shop {...shops[0]} delay={.35} />
+        <Tree x={4.2} y={1.2} delay={.5} />
+        <Shop {...shops[1]} delay={.45} />
+        <Shop {...shops[2]} delay={.55} />
+        <Tree x={1.3} y={6.2} delay={.6} />
+
         {/* Threadora hub */}
         <Pop delay={.15}>
           <IsoBox {...hub} top="#fbfdfc" left={C.wallL} right={C.wallR} />

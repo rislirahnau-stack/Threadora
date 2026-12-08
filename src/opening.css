@@ -5,11 +5,11 @@
     radial-gradient(ellipse 60% 50% at 50% 42%, rgba(143, 195, 165, .28), transparent 70%),
     radial-gradient(circle, rgba(20, 64, 47, .09) 1px, transparent 1.2px) 0 0 / 22px 22px,
     linear-gradient(180deg, #e4f1ea 0%, #f7f6f1 55%); }
-.op-cloud { position: absolute; height: 34px; border-radius: 40px; background: #fff; opacity: .8; box-shadow: 0 10px 30px -12px rgba(20, 64, 47, .2);
+.op-cloud { position: absolute; height: 26px; border-radius: 40px; background: #fff; opacity: .5;
   animation: opCloud 18s linear infinite; }
 .op-cloud::before, .op-cloud::after { content: ''; position: absolute; border-radius: 50%; background: inherit; }
-.op-cloud::before { width: 46px; height: 46px; left: 18px; top: -24px; }
-.op-cloud::after { width: 34px; height: 34px; left: 52px; top: -16px; }
+.op-cloud::before { width: 36px; height: 36px; left: 18px; top: -18px; }
+.op-cloud::after { width: 26px; height: 26px; left: 46px; top: -12px; }
 .op-cloud.c1 { width: 110px; top: 14%; left: 10%; }
 .op-cloud.c2 { width: 90px; top: 26%; right: 12%; animation-duration: 22s; animation-direction: reverse; transform: scale(.8); }
 .op-cloud.c3 { width: 70px; top: 66%; right: 7%; opacity: .55; animation-duration: 26s; }
@@ -18,7 +18,7 @@
 .op-float { animation: opFloat 3.2s 1s ease-in-out infinite alternate; }
 .op-shadow { animation: opShadow 3.2s 1s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: center; }
 
-.op-card { --cw: min(440px, calc(100vw - 32px)); position: relative; z-index: 2; width: var(--cw); margin-top: calc((var(--cw) - 48px) * .26);
+.op-card { --cw: min(440px, calc(100vw - 32px)); position: relative; z-index: 2; width: var(--cw); margin-top: calc((var(--cw) - 48px) * .31);
   padding: 26px 24px 22px; border-radius: 28px; background: #fff;
   box-shadow: 0 30px 60px -30px rgba(20, 64, 47, .35), 0 0 0 1px rgba(20, 64, 47, .06); animation: opUp .55s .15s cubic-bezier(.2, .8, .2, 1) both; }
 /* the porter walks along the card's top edge */
