@@ -21,27 +21,25 @@ function Porter() {
         <path d="M4 -68.5 q2.5 1.5 5 -.5" fill="none" stroke="#9a5a3c" strokeWidth="1.3" strokeLinecap="round" />
         {/* head cushion */}
         <ellipse cx="0" cy="-84.5" rx="12" ry="3.2" fill="#E3A80F" />
-        {/* wholesale bale: a lot of one kurti, wrapped in cloth and tied with rope */}
+        {/* wholesale bale: a pressed, strapped pack of one kurti design */}
         <g className="pb-stack">
-          {[0, 1, 2, 3].map((i) => {
-            const y = -131 - i * 6.5
+          <rect x="-32" y="-138" width="64" height="50" rx="6" fill="#e9dcc0" stroke="#cdb58a" strokeWidth="1" />
+          <rect x="-29.5" y="-135.5" width="59" height="45" rx="4.5" fill="none" stroke="#cdb58a" strokeWidth=".9" strokeDasharray="2.2 2" />
+          {[0, 1, 2, 3, 4, 5].map((i) => {
+            const y = -131 + i * 5.2
             return (
               <g key={i}>
-                <rect x="-27" y={y} width="54" height="7" rx="3" fill={i % 2 ? '#d07e14' : '#DE8A19'} />
-                <rect x="-27" y={y + 5} width="54" height="2" rx="1" fill="#000" opacity=".12" />
+                <rect x="-25" y={y} width="50" height="5.2" fill={i % 2 ? '#cf7a12' : '#DE8A19'} />
+                <path d={`M-25 ${y + 4.6} H25`} stroke="#000" strokeOpacity=".14" strokeWidth=".8" />
               </g>
             )
           })}
-          <path d="M-34 -88 Q-39 -110 -31 -126 L31 -126 Q39 -110 34 -88 Q0 -82 -34 -88Z" fill="#efe4cc" stroke="#d6c29c" strokeWidth="1" />
-          <path d="M-31 -126 L-12 -126 L-27 -141Z" fill="#e6d7b8" />
-          <path d="M31 -126 L12 -126 L27 -141Z" fill="#e6d7b8" />
-          <path d="M-24 -120 Q-27 -104 -23 -92 M22 -118 Q26 -104 21 -91" fill="none" stroke="#d6c29c" strokeWidth="1.2" strokeLinecap="round" />
-          <path d="M-36 -107 Q0 -100 36 -107" fill="none" stroke="#9a6b3f" strokeWidth="2.6" strokeLinecap="round" />
-          <path d="M0 -126 L0 -86" stroke="#9a6b3f" strokeWidth="2.6" strokeLinecap="round" />
-          <path d="M0 -127 q-9 -7 -12 -1 q5 4 12 1z M0 -127 q9 -7 12 -1 q-5 4 -12 1z" fill="#e6d7b8" stroke="#d6c29c" strokeWidth="1" />
-          <circle cx="0" cy="-127" r="3.4" fill="#9a6b3f" />
-          <rect x="-15" y="-103" width="30" height="12" rx="3" fill="#1F7A4D" />
-          <text x="0" y="-94.4" textAnchor="middle" fontSize="7.6" fontWeight="800" fill="#fff" fontFamily="Manrope, sans-serif">50 pcs</text>
+          <rect x="-25" y="-131" width="50" height="31.2" rx="2" fill="#fff" opacity=".14" />
+          <path d="M-20 -131 L-12 -131 L-26 -103 L-25 -115Z" fill="#fff" opacity=".28" />
+          <rect x="-18" y="-139" width="4.5" height="52" rx="1" fill="#14402F" />
+          <rect x="13.5" y="-139" width="4.5" height="52" rx="1" fill="#14402F" />
+          <rect x="-13" y="-98.5" width="26" height="11" rx="2.5" fill="#fff" stroke="#14402F" strokeWidth=".8" />
+          <text x="0" y="-90.4" textAnchor="middle" fontSize="7.4" fontWeight="800" fill="#1F7A4D" fontFamily="Manrope, sans-serif">50 pcs</text>
         </g>
         {/* arms holding the bundle */}
         <path d="M-10 -56 L-21 -72 L-26 -89" fill="none" stroke="#dca07a" strokeWidth="5.5" strokeLinecap="round" strokeLinejoin="round" />
