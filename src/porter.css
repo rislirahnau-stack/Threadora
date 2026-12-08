@@ -12,7 +12,7 @@
 @keyframes pbWalk { from { transform: translateX(0); } to { transform: translateX(264px); } }
 @keyframes pbBob { from { transform: translateY(0); } to { transform: translateY(-2.5px); } }
 @keyframes pbLeg { from { transform: rotate(24deg); } to { transform: rotate(-24deg); } }
-@keyframes pbWobble { from { transform: rotate(-3deg); } to { transform: rotate(3deg); } }
+@keyframes pbWobble { from { transform: rotate(-2deg); } to { transform: rotate(2deg); } }
 @keyframes pbTag { from { transform: rotate(-12deg); } to { transform: rotate(10deg); } }
 @keyframes pbDust { from { opacity: 1; transform: translateX(0); } to { opacity: 0; transform: translateX(-8px); } }
 @media (prefers-reduced-motion: reduce) { .pb * { animation-duration: .01ms !important; animation-iteration-count: 1 !important; } }

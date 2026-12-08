@@ -1,9 +1,7 @@
 import type { CSSProperties } from 'react'
 import './porter.css'
 
-const STACK = ['#DE8A19', '#ffffff', '#8c5aa8', '#E3A80F', '#3d73b8', '#F2B8C6']
-
-/** A porter carrying a bundle of folded clothes along the loading bar */
+/** A porter carrying a wholesale bale of kurtis along the loading bar */
 function Porter() {
   return (
     <g className="pb-porter">
@@ -23,29 +21,31 @@ function Porter() {
         <path d="M4 -68.5 q2.5 1.5 5 -.5" fill="none" stroke="#9a5a3c" strokeWidth="1.3" strokeLinecap="round" />
         {/* head cushion */}
         <ellipse cx="0" cy="-84.5" rx="12" ry="3.2" fill="#E3A80F" />
-        {/* clothes bundle, wobbling */}
+        {/* wholesale bale: a lot of one kurti, wrapped in cloth and tied with rope */}
         <g className="pb-stack">
-          {STACK.map((c, i) => {
-            const y = -96 - i * 10.5, dx = [0, 3, -2, 2, -3, 1][i]
+          {[0, 1, 2, 3].map((i) => {
+            const y = -131 - i * 6.5
             return (
-              <g key={i} transform={`translate(${dx} 0)`}>
-                <rect x="-25" y={y} width="50" height="11" rx="3.5" fill={c} stroke="rgba(0,0,0,.12)" strokeWidth="1" />
-                <rect x="-25" y={y + 7.5} width="50" height="3.5" rx="1.75" fill="#000" opacity=".1" />
-                <line x1="-4" y1={y + 2.5} x2="-4" y2={y + 8.5} stroke="#000" strokeOpacity=".14" strokeWidth="1.2" />
+              <g key={i}>
+                <rect x="-27" y={y} width="54" height="7" rx="3" fill={i % 2 ? '#d07e14' : '#DE8A19'} />
+                <rect x="-27" y={y + 5} width="54" height="2" rx="1" fill="#000" opacity=".12" />
               </g>
             )
           })}
-          {/* price tag */}
-          <g className="pb-tag">
-            <line x1="25" y1="-118" x2="33" y2="-106" stroke="#14402F" strokeWidth="1.3" />
-            <rect x="27" y="-106" width="20" height="12" rx="2.5" fill="#fff" />
-            <circle cx="30.5" cy="-100" r="1.4" fill="#14402F" />
-            <rect x="34" y="-101.5" width="10" height="3" rx="1.5" fill="#1F7A4D" />
-          </g>
+          <path d="M-34 -88 Q-39 -110 -31 -126 L31 -126 Q39 -110 34 -88 Q0 -82 -34 -88Z" fill="#efe4cc" stroke="#d6c29c" strokeWidth="1" />
+          <path d="M-31 -126 L-12 -126 L-27 -141Z" fill="#e6d7b8" />
+          <path d="M31 -126 L12 -126 L27 -141Z" fill="#e6d7b8" />
+          <path d="M-24 -120 Q-27 -104 -23 -92 M22 -118 Q26 -104 21 -91" fill="none" stroke="#d6c29c" strokeWidth="1.2" strokeLinecap="round" />
+          <path d="M-36 -107 Q0 -100 36 -107" fill="none" stroke="#9a6b3f" strokeWidth="2.6" strokeLinecap="round" />
+          <path d="M0 -126 L0 -86" stroke="#9a6b3f" strokeWidth="2.6" strokeLinecap="round" />
+          <path d="M0 -127 q-9 -7 -12 -1 q5 4 12 1z M0 -127 q9 -7 12 -1 q-5 4 -12 1z" fill="#e6d7b8" stroke="#d6c29c" strokeWidth="1" />
+          <circle cx="0" cy="-127" r="3.4" fill="#9a6b3f" />
+          <rect x="-15" y="-103" width="30" height="12" rx="3" fill="#1F7A4D" />
+          <text x="0" y="-94.4" textAnchor="middle" fontSize="7.6" fontWeight="800" fill="#fff" fontFamily="Manrope, sans-serif">50 pcs</text>
         </g>
         {/* arms holding the bundle */}
-        <path d="M-10 -56 L-19 -72 L-22 -88" fill="none" stroke="#dca07a" strokeWidth="5.5" strokeLinecap="round" strokeLinejoin="round" />
-        <path d="M10 -56 L19 -72 L22 -88" fill="none" stroke="#dca07a" strokeWidth="5.5" strokeLinecap="round" strokeLinejoin="round" />
+        <path d="M-10 -56 L-21 -72 L-26 -89" fill="none" stroke="#dca07a" strokeWidth="5.5" strokeLinecap="round" strokeLinejoin="round" />
+        <path d="M10 -56 L21 -72 L26 -89" fill="none" stroke="#dca07a" strokeWidth="5.5" strokeLinecap="round" strokeLinejoin="round" />
         <path d="M-10 -58 L-15 -66" stroke="#1F7A4D" strokeWidth="7" strokeLinecap="round" />
         <path d="M10 -58 L15 -66" stroke="#1F7A4D" strokeWidth="7" strokeLinecap="round" />
       </g>
@@ -58,7 +58,7 @@ function Porter() {
   )
 }
 
-/** Loading bar with a porter carrying a bundle of clothes; the bar fills as he walks. */
+/** Loading bar with a porter carrying a wholesale bale; the bar fills as he walks. */
 export default function PorterBar({ duration = 3, delay = .2 }: { duration?: number; delay?: number }) {
   const style = { '--pb-dur': `${duration}s`, '--pb-delay': `${delay}s` } as CSSProperties
   return (
