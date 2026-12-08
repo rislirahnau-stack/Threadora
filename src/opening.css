@@ -18,11 +18,11 @@
 .op-float { animation: opFloat 3.2s 1s ease-in-out infinite alternate; }
 .op-shadow { animation: opShadow 3.2s 1s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: center; }
 
-.op-card { --cw: min(440px, calc(100vw - 32px)); position: relative; z-index: 2; width: var(--cw); margin-top: calc((var(--cw) - 48px) * .3);
+.op-card { --cw: min(440px, calc(100vw - 32px)); position: relative; z-index: 2; width: var(--cw); margin-top: calc((var(--cw) - 48px) * .26);
   padding: 26px 24px 22px; border-radius: 28px; background: #fff;
   box-shadow: 0 30px 60px -30px rgba(20, 64, 47, .35), 0 0 0 1px rgba(20, 64, 47, .06); animation: opUp .55s .15s cubic-bezier(.2, .8, .2, 1) both; }
 /* the porter walks along the card's top edge */
-.op-card .pb { position: absolute; left: 24px; width: calc(var(--cw) - 48px); top: calc((var(--cw) - 48px) * -.549); }
+.op-card .pb { position: absolute; left: 24px; width: calc(var(--cw) - 48px); top: calc((var(--cw) - 48px) * -.346); }
 .op-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 4px; }
 .op-hi { margin: 0; font-size: 14px; font-weight: 600; color: var(--brand); }
 @property --op-p { syntax: '<integer>'; initial-value: 0; inherits: false; }
@@ -71,5 +71,5 @@
 @keyframes opStep { 0% { opacity: 0; transform: translateY(8px); } 20%, 80% { opacity: 1; transform: none; } 100% { opacity: 0; transform: translateY(-8px); } }
 @keyframes opStepLast { 0% { opacity: 0; transform: translateY(8px); } 20%, 100% { opacity: 1; transform: none; } }
 
-@media (max-width: 720px) { .op-cloud.c2, .op-cloud.c3 { display: none; } .op-card { margin-top: calc((var(--cw) - 48px) * .44); } }
+@media (max-width: 720px) { .op-cloud.c2, .op-cloud.c3 { display: none; } .op-card { margin-top: calc((var(--cw) - 48px) * .34); } }
 @media (prefers-reduced-motion: reduce) { .op * { animation-duration: .01ms !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; } }
