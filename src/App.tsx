@@ -207,7 +207,7 @@ export default function App() {
             onVerified={() => {
               if (hasSupabase) { afterLogin(); return }
               // Details already sent to the office: logging in again shows the approval, not the setup again
-              if (sentAt) { setApprovedAt((a) => a ?? new Date()); go('approved'); return }
+              if (sentAt) { go('opening'); return }
               if (resumeTo) { notify('Welcome back. Continue from where you left.'); setResumeTo(null) }
               go('details')
             }}
@@ -248,7 +248,7 @@ export default function App() {
                 try { await submitForReview({ full_name: name.trim(), categories: cats, first_task: task }) }
                 catch (e) { notify(friendly(e)); return }
               }
-              saveDraft({ email, name, photo, cats }); const now = new Date(); setSentAt(now); setApprovedAt(now); go('approved') }}
+              clearDraft(); const now = new Date(); setSentAt(now); setApprovedAt(now); go('opening') }}
           />
         )}
         {screen === 'approved' && (
