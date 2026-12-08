@@ -119,7 +119,8 @@ export default function App() {
       if (p && (p.status === 'submitted' || p.status === 'approved')) {
         setSentAt(new Date(p.submitted_at ?? Date.now()))
         setApprovedAt(p.approved_at ? new Date(p.approved_at) : new Date())
-        go('approved'); return
+        // Returning staff: already approved, so skip the approved / ready screens
+        go('opening'); return
       }
       if (p?.full_name) notify('Welcome back. Continue from where you left.')
     } catch { notify('Could not load your saved details.') }
