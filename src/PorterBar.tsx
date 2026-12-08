@@ -69,12 +69,11 @@ function Porter() {
           <circle cx="5" cy="-73" r="1.3" fill="#2b2b2b" />
           <path d="M4 -68.5 q2.5 1.5 5 -.5" fill="none" stroke="#9a5a3c" strokeWidth="1.3" strokeLinecap="round" />
         </g>
-        {/* arms: elbows down, both hands on the rack's grip */}
+        {/* near arm from the shoulder, elbow down, hand on the rack's grip (far arm hidden behind the body) */}
         <rect x="21.5" y="-52" width="6" height="6" rx="2" fill="#E3A80F" />
-        <path d="M0 -55 L7 -45 L22 -48.5" fill="none" stroke="#c98b63" strokeWidth="4.6" strokeLinecap="round" strokeLinejoin="round" />
-        <path d="M5 -56 L11 -45.5 L23.5 -49" fill="none" stroke="#dca07a" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" />
-        <path d="M4.6 -57 L7 -50.5" stroke="#1F7A4D" strokeWidth="7" strokeLinecap="round" />
-        <circle cx="24" cy="-49" r="2.8" fill="#dca07a" />
+        <path d="M11 -54 L14 -43.5 L23.5 -48.6" fill="none" stroke="#dca07a" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" />
+        <path d="M10.6 -55.5 L12.4 -50" stroke="#1F7A4D" strokeWidth="7.4" strokeLinecap="round" />
+        <circle cx="24.2" cy="-49" r="2.9" fill="#dca07a" />
       </g>
       </g>
       {/* dust puffs behind the feet */}
