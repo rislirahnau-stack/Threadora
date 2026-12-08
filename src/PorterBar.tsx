@@ -22,7 +22,7 @@ function Kurti({ cx, c }: { cx: number; c: string }) {
 function Porter() {
   return (
     <g className="pb-porter">
-      <ellipse cx="34" cy="-.5" rx="46" ry="2.6" fill="#14402F" opacity=".12" />
+      <ellipse cx="30" cy="-.5" rx="50" ry="2.6" fill="#14402F" opacity=".12" />
       {/* rack */}
       <g className="pb-rack">
         <rect x="14" y="-80" width="3" height="68" rx="1.2" fill="#14402F" />
@@ -49,6 +49,7 @@ function Porter() {
           </g>
         ))}
       </g>
+      <g transform="translate(-9 0)">
       <g className="pb-bob">
         {/* legs (pivot at hip) */}
         <g transform="translate(-3 -30)"><g className="pb-leg a"><rect x="-3" y="0" width="6.5" height="30" rx="3.2" fill="#1d2b3a" /><rect x="-3.6" y="27" width="9.5" height="3.6" rx="1.8" fill="#fff" stroke="#c9d6cf" strokeWidth=".6" /></g></g>
@@ -68,15 +69,18 @@ function Porter() {
           <circle cx="5" cy="-73" r="1.3" fill="#2b2b2b" />
           <path d="M4 -68.5 q2.5 1.5 5 -.5" fill="none" stroke="#9a5a3c" strokeWidth="1.3" strokeLinecap="round" />
         </g>
-        {/* arms pushing the rack upright */}
-        <path d="M-2 -55 L8 -48 L14.5 -50" fill="none" stroke="#c98b63" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" />
-        <path d="M5 -56 L12 -46 L15 -46" fill="none" stroke="#dca07a" strokeWidth="5.5" strokeLinecap="round" strokeLinejoin="round" />
-        <path d="M4 -57 L8 -51" stroke="#1F7A4D" strokeWidth="7" strokeLinecap="round" />
+        {/* arms: elbows down, both hands on the rack's grip */}
+        <rect x="21.5" y="-52" width="6" height="6" rx="2" fill="#E3A80F" />
+        <path d="M0 -55 L7 -45 L22 -48.5" fill="none" stroke="#c98b63" strokeWidth="4.6" strokeLinecap="round" strokeLinejoin="round" />
+        <path d="M5 -56 L11 -45.5 L23.5 -49" fill="none" stroke="#dca07a" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" />
+        <path d="M4.6 -57 L7 -50.5" stroke="#1F7A4D" strokeWidth="7" strokeLinecap="round" />
+        <circle cx="24" cy="-49" r="2.8" fill="#dca07a" />
+      </g>
       </g>
       {/* dust puffs behind the feet */}
       <g className="pb-dust">
-        <circle cx="-16" cy="-3" r="3" fill="#9cc9ae" opacity=".7" />
-        <circle cx="-23" cy="-5" r="2" fill="#9cc9ae" opacity=".5" />
+        <circle cx="-25" cy="-3" r="3" fill="#9cc9ae" opacity=".7" />
+        <circle cx="-32" cy="-5" r="2" fill="#9cc9ae" opacity=".5" />
       </g>
     </g>
   )
