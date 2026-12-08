@@ -162,7 +162,7 @@ export default function App() {
     return (
       <>
         <Dashboard name={name} photo={photo} cats={cats} task={task === 'stock' || task === 'payments' || task === 'orders' || task === 'catalogue' ? task : null} />
-        <button className="restart" onClick={restart}>↺ Restart onboarding demo</button>
+        <button className="restart" onClick={restart}><I.LogOut size={14} /> Log out</button>
       </>
     )
   }
@@ -183,9 +183,16 @@ export default function App() {
       </aside>
 
       <main className="right">
-        <a className="help-pill" href={CHAT_URL} target="_blank" rel="noreferrer">
-          <I.Help size={14} /> Need help?
-        </a>
+        <div className="top-pills">
+          {(screen === 'details' || screen === 'categories' || screen === 'review') && (
+            <button className="help-pill" onClick={restart}>
+              <I.LogOut size={14} /> Log out
+            </button>
+          )}
+          <a className="help-pill" href={CHAT_URL} target="_blank" rel="noreferrer">
+            <I.Help size={14} /> Need help?
+          </a>
+        </div>
 
         {screen === 'task' && (
           <TaskScreen
