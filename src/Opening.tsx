@@ -226,7 +226,7 @@ function Scene() {
   )
 }
 
-const STEPS = ['Stock synced', 'Today’s orders loaded', 'Payments checked']
+const STEPS = ['Syncing your stock…', 'Loading today’s orders…', 'Checking payments…']
 const WALK = 4.2, START = .3
 
 export default function Opening({ name }: { name: string }) {
@@ -242,11 +242,16 @@ export default function Opening({ name }: { name: string }) {
           <span className="op-pct" style={{ animationDuration: `${WALK}s`, animationDelay: `${START}s` }} />
         </div>
         <h1>Opening your sales desk</h1>
-        <ul className="op-checks">
-          {STEPS.map((s, i) => (
-            <li key={s} style={{ '--t': `${START + (WALK * (i + 1)) / 3.4}s` } as CSSProperties}><i />{s}</li>
+        {/* one status line that rolls over as each step runs, ending on "All set" */}
+        <div className="op-status" style={{ '--d': `${(WALK * .85) / 3}s` } as CSSProperties}>
+          {STEPS.map((m, i) => (
+            <p key={m} className="op-msg" style={{ '--t': `${START + (WALK * .85 * i) / 3}s` } as CSSProperties}><i className="spin" />{m}</p>
           ))}
-        </ul>
+          <p className="op-msg last" style={{ '--t': `${START + WALK * .85}s` } as CSSProperties}><i className="tick" />All set. Your desk is ready</p>
+          <span className="op-dots" aria-hidden="true">
+            {STEPS.map((m, i) => <b key={m} style={{ '--t': `${START + (WALK * .85 * (i + 1)) / 3}s` } as CSSProperties} />)}
+          </span>
+        </div>
       </section>
     </div>
   )
