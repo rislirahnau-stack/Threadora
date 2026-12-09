@@ -280,49 +280,124 @@ export function EnquiriesPage({ t, notify }: { t: T; notify: Notify }) {
   )
 }
 
-/* ---------------- Dispatch ---------------- */
+/* ---------------- Dispatch: Delivery + Washing tabs ---------------- */
 
-// Today's parcels come from the same orders as the Overview "To dispatch today" card.
-export function DispatchPage({ t, notify }: { t: T; notify: Notify }) {
-  const today = ORDERS.filter((x) => x.dispatch)
-  const [done, setDone] = useState<string[]>([])
-  const [f, setF] = useState<'all' | 'bus' | 'courier'>('all')
-  const rows = today.filter((x) => f === 'all' || x.dispatch === f)
-  const pcs = today.reduce((s, x) => s + (x.pcs ?? 0), 0)
-  const bus = today.filter((x) => x.dispatch === 'bus')
+// The van route matches the Figma Dispatch screen. Bus and courier parcels come from the
+// same orders as the Overview "To dispatch today" card.
+type Stop = { k: string; shop: string; town: string; pcs?: number; time: string; x: number; y: number; side: 'r' | 'b' | 'l' }
+const STOPS: Stop[] = [
+  { k: 'G', shop: 'Godown', town: 'Kottakkal', time: '9:00', x: 330, y: 42, side: 'r' },
+  { k: '01', shop: 'Fathima Fashions', town: 'Tirur', pcs: 120, time: '9:40', x: 180, y: 112, side: 'b' },
+  { k: '02', shop: 'Mehar Boutique', town: 'Valanchery', pcs: 100, time: '10:30', x: 500, y: 118, side: 'r' },
+  { k: '03', shop: 'Safa Fashions', town: 'Kuttippuram', pcs: 90, time: '11:15', x: 420, y: 165, side: 'r' },
+  { k: '04', shop: 'Bismi Fashions', town: 'Edappal', pcs: 40, time: '12:00', x: 372, y: 205, side: 'r' },
+  { k: '05', shop: 'Sana Collections', town: 'Ponnani', pcs: 120, time: '1:00', x: 192, y: 226, side: 'l' },
+]
+const VAN_PCS = STOPS.reduce((s, x) => s + (x.pcs ?? 0), 0)
+
+function RouteMap({ reached }: { reached: number }) {
+  const W = 632, H = 263
+  const line = (a: Stop, b: Stop) => `M${a.x} ${a.y} L${b.x} ${b.y}`
+  const done = STOPS.slice(0, reached).map((s, i, arr) => (i ? line(arr[i - 1], s) : '')).join(' ')
+  const todo = STOPS.slice(Math.max(reached - 1, 0)).map((s, i, arr) => (i ? line(arr[i - 1], s) : '')).join(' ')
+  const last = STOPS[reached - 1], next = STOPS[reached]
   return (
-    <div className="pg">
-      <Head title={t('Dispatch')} sub={`Today · ${today.length} shops, ${pcs} pieces`}>
-        <Chips label="Send by" value={f} onChange={setF}
-          items={[['all', `All ${today.length}`], ['bus', `Bus ${bus.length}`], ['courier', `Courier ${today.length - bus.length}`]]} />
-      </Head>
-      <div className="pg-kpis">
-        <div className="pg-kpi dark"><span>Shops today</span><b>{today.length}</b><small>{bus.length} bus · {today.length - bus.length} courier</small></div>
-        <div className="pg-kpi"><span>Pieces</span><b>{pcs}</b><small>{today.length * 2 + 4} bundles</small></div>
-        <div className="pg-kpi"><span>Handed over</span><b className={done.length === today.length ? 'green' : ''}>{done.length} of {today.length}</b><small>Bus leaves Kottakkal stand at 4 PM</small></div>
-      </div>
-      <section className="pg-card">
-        <div className="pg-card-head"><h2>Parcels to send</h2></div>
-        <ul className="pg-rows">
-          {rows.map((x) => {
-            const ok = done.includes(x.id)
-            return (
-              <li key={x.id} className={ok ? 'done' : ''}>
-                <span className="pg-ic">{x.dispatch === 'bus' ? <I.Truck size={16} /> : <I.Box size={16} />}</span>
-                <div className="grow"><b>{x.shop}</b><span>{x.town} · #{x.id} · {x.pcs} pcs</span></div>
-                <span className="pg-muted hide-sm">{x.dispatch === 'bus' ? 'KSRTC bus · 4 PM' : 'DTDC courier'}</span>
-                {ok ? <Pill tone="green">Handed over</Pill>
-                  : <button className="pbtn sm light" onClick={() => { setDone([...done, x.id]); notify(`${x.shop} marked as handed over`) }}>Mark handed over</button>}
-              </li>
-            )
-          })}
-        </ul>
-      </section>
+    <div className="pg-route">
+      <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`Van route map. ${reached - 1} of ${STOPS.length - 1} shops done.`}>
+        <rect width={W} height={H} fill="#edf1eb" />
+        <path d={`M0 0 L104 0 C116 80 128 170 150 ${H} L0 ${H} Z`} fill="#dceaf0" />
+        <path d={`M${W} 150 C540 148 470 176 410 184 C320 196 240 214 146 236`} fill="none" stroke="#cfe3ea" strokeWidth="7" strokeLinecap="round" />
+        <g fill="none" stroke="#fff" strokeWidth="7" strokeLinecap="round">
+          <path d={`M150 0 C164 90 172 170 202 ${H}`} />
+          <path d={`M330 0 L330 42 C380 70 450 90 500 118 L${W} 128`} />
+          <path d="M180 112 C240 80 290 60 330 42" />
+          <path d={`M500 118 C470 140 440 152 420 165 C400 180 385 195 372 205 L360 ${H}`} />
+          <path d="M372 205 C300 210 240 220 192 226" />
+          <path d="M0 60 C80 70 130 95 180 112" />
+          <path d={`M420 165 C470 200 520 230 560 ${H}`} />
+        </g>
+        {todo && <path d={todo} fill="none" stroke="#1f7a4d" strokeWidth="2.5" strokeDasharray="6 6" strokeLinecap="round" opacity=".75" />}
+        {done && <path d={done} fill="none" stroke="#1f7a4d" strokeWidth="3.5" strokeLinecap="round" />}
+        {STOPS.map((s, i) => {
+          const state = i < reached ? 'done' : i === reached ? 'next' : 'todo'
+          const lw = s.town === 'Kottakkal' ? 54 : s.town.length * 6.3 + 14
+          const lx = s.side === 'r' ? s.x + 18 : s.side === 'l' ? s.x - 18 - lw : s.x - lw / 2
+          const ly = s.side === 'b' ? s.y + 17 : s.y - 9
+          return (
+            <g key={s.k} className={`stop ${state}`}>
+              <rect x={lx} y={ly} width={lw} height={18} rx={5} className="lbl" />
+              <text x={lx + lw / 2} y={ly + 12.5} textAnchor="middle" className="lt">{i === 0 ? 'Godown' : s.town}</text>
+              <circle cx={s.x} cy={s.y} r={13} className="dot" />
+              <text x={s.x} y={s.y + 4} textAnchor="middle" className="dt">{s.k}</text>
+            </g>
+          )
+        })}
+      </svg>
+      <p className="pg-van"><i />{next ? `Van left ${last.town} · next ${next.shop}, ${next.time}` : 'All shops done · van going back to Kottakkal'}</p>
     </div>
   )
 }
 
-/* ---------------- Shipments ---------------- */
+function DeliveryTab({ notify }: { notify: Notify }) {
+  const today = ORDERS.filter((x) => x.dispatch)
+  const [reached, setReached] = useState(2)
+  const [done, setDone] = useState<string[]>([])
+  const shopsDone = reached - 1
+  return (
+    <div className="pg-dl">
+      <section className="pg-card">
+        <div className="pg-card-head"><h2>Today's van route</h2></div>
+        <div className="pg-driver">
+          <Ava name="Shaji K" /><div className="grow"><b>Shaji K · Driver</b><span>Van KL-10 AB 4521 · left 9:00 AM</span></div>
+          <a className="pbtn sm light" href="tel:+910000000000"><I.Phone size={14} /> Call</a>
+        </div>
+        <ol className="pg-stops">
+          {STOPS.map((s, i) => {
+            const state = i < reached ? 'done' : i === reached ? 'next' : 'todo'
+            return (
+              <li key={s.k} className={state}>
+                <span className="n">{s.k}</span>
+                <div className="grow"><b>{s.shop}</b><span>{s.town}{s.pcs ? ` · ${s.pcs} pcs` : ''}</span></div>
+                <span className="tm">{s.time}</span>
+                {state === 'done' ? <span className="ok" aria-label="Done"><I.Check size={14} /></span>
+                  : state === 'next' ? <button className="pg-next" onClick={() => { setReached(reached + 1); notify(`${s.shop} marked as delivered`) }}>Delivered?</button>
+                  : <span className="ok blank" />}
+              </li>
+            )
+          })}
+        </ol>
+      </section>
+      <div className="pg-col">
+        <section className="pg-card">
+          <div className="pg-card-head">
+            <h2>Route map</h2>
+            <p className="pg-tags">
+              <span className="pg-tag">{STOPS.length - 1} stops</span><span className="pg-tag">{VAN_PCS} pcs</span>
+              <span className="pg-tag green">{shopsDone} of {STOPS.length - 1} done</span>
+            </p>
+          </div>
+          <RouteMap reached={reached} />
+        </section>
+        <section className="pg-card">
+          <div className="pg-card-head"><h2>Bus & courier parcels</h2><span className="pg-muted">{done.length} of {today.length} handed over</span></div>
+          <ul className="pg-rows tight">
+            {today.map((x) => {
+              const ok = done.includes(x.id)
+              return (
+                <li key={x.id} className={ok ? 'done' : ''}>
+                  <span className="pg-ic">{x.dispatch === 'bus' ? <I.Truck size={16} /> : <I.Box size={16} />}</span>
+                  <div className="grow"><b>{x.shop}</b><span>{x.town} · {x.pcs} pcs · {x.dispatch === 'bus' ? 'KSRTC bus, 4 PM' : 'DTDC courier'}</span></div>
+                  {ok ? <Pill tone="green">Handed over</Pill>
+                    : <button className="pbtn sm light" onClick={() => { setDone([...done, x.id]); notify(`${x.shop} marked as handed over`) }}>Hand over</button>}
+                </li>
+              )
+            })}
+          </ul>
+        </section>
+      </div>
+    </div>
+  )
+}
 
 // The two Overview orders that wait for washing batch K-204.
 const WAITING = ORDERS.filter((x) => x.note.includes('K-204'))
@@ -334,15 +409,12 @@ const UPDATES = [
   { when: 'Fri, 6:00 PM', what: 'Loaded at Kottakkal godown · 24 bundles' },
 ]
 
-export function ShipmentsPage({ t, notify }: { t: T; notify: Notify }) {
+function WashingTab({ notify }: { notify: Notify }) {
   const [told, setTold] = useState(false)
   const [more, setMore] = useState(false)
   const msg = 'Hi, an update from Threadora: the washing batch for your order is running 6 hours late because of traffic. It now reaches Kottakkal on 19 Dec, one day later. Sorry for the wait!'
   return (
-    <div className="pg">
-      <Head title={t('Shipments')} sub="Batches going to Punjab and Haryana for washing, dyeing and embroidery">
-        <button className="pbtn dark" onClick={() => notify('Adding a shipment is the next form we build.')}><I.Plus size={16} /> New shipment</button>
-      </Head>
+    <>
       <div className={`pg-alert ${told ? 'ok' : ''}`} role={told ? 'status' : 'alert'}>
         <span className="aic">{told ? <I.Check size={18} /> : <I.Clock size={18} />}</span>
         <p>{told
@@ -391,6 +463,25 @@ export function ShipmentsPage({ t, notify }: { t: T; notify: Notify }) {
           <button className="more" onClick={() => setMore(!more)}>{more ? 'Show less' : 'Show all updates'}</button>
         </section>
       </div>
+    </>
+  )
+}
+
+export function DispatchPage({ t, notify }: { t: T; notify: Notify }) {
+  const [tab, setTab] = useState<'delivery' | 'washing'>('delivery')
+  return (
+    <div className="pg">
+      <div className="pg-head">
+        <div>
+          <h1>{t('Dispatch')}</h1>
+          <div className="pg-tabs flat" role="tablist" aria-label="Dispatch">
+            <button role="tab" aria-selected={tab === 'delivery'} onClick={() => setTab('delivery')}>{t('Delivery')}</button>
+            <button role="tab" aria-selected={tab === 'washing'} onClick={() => setTab('washing')}>{t('Washing')} <span className="late">1 late</span></button>
+          </div>
+        </div>
+        {tab === 'washing' && <div className="pg-actions"><button className="pbtn dark" onClick={() => notify('Adding a shipment is the next form we build.')}><I.Plus size={16} /> New shipment</button></div>}
+      </div>
+      {tab === 'delivery' ? <DeliveryTab notify={notify} /> : <WashingTab notify={notify} />}
     </div>
   )
 }

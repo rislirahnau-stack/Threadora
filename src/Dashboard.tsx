@@ -8,10 +8,10 @@ import {
 import { translate, type Lang } from './i18n'
 import { OrdersPage, type OrderFilter } from './Orders'
 import { AiStudio } from './AiStudio'
-import { CataloguePage, DispatchPage, EnquiriesPage, PaymentsPage, ShipmentsPage, ShopsPage, StockPage } from './Pages'
+import { CataloguePage, DispatchPage, EnquiriesPage, PaymentsPage, ShopsPage, StockPage } from './Pages'
 import './dash.css'
 
-type Page = 'overview' | 'enquiries' | 'catalogue' | 'ai' | 'stock' | 'orders' | 'payments' | 'dispatch' | 'shipments' | 'shops'
+type Page = 'overview' | 'enquiries' | 'catalogue' | 'ai' | 'stock' | 'orders' | 'payments' | 'dispatch' | 'shops'
 type Focus = 'orders' | 'stock' | 'payments' | 'catalogue' | null
 type T = (s: string) => string
 
@@ -24,7 +24,6 @@ const NAV: { id: Page; label: string; icon: ReactNode; badge?: number }[] = [
   { id: 'ai', label: 'AI Design', icon: <I.Sparkles size={18} /> },
   { id: 'payments', label: 'Payments', icon: <I.Wallet size={18} /> },
   { id: 'dispatch', label: 'Dispatch', icon: <I.Truck size={18} /> },
-  { id: 'shipments', label: 'Shipments', icon: <I.Route size={18} /> },
   { id: 'shops', label: 'Shops', icon: <I.Store size={18} /> },
 ]
 
@@ -119,7 +118,6 @@ export function Dashboard({ name, photo, cats, task, onLogout }: { name: string;
         {page === 'catalogue' && <CataloguePage t={t} notify={setToast} />}
         {page === 'payments' && <PaymentsPage t={t} notify={setToast} />}
         {page === 'dispatch' && <DispatchPage t={t} notify={setToast} />}
-        {page === 'shipments' && <ShipmentsPage t={t} notify={setToast} />}
         {page === 'shops' && <ShopsPage t={t} />}
       </main>
       </div>

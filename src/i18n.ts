@@ -128,6 +128,8 @@ const ML: Record<string, string> = {
   'Last order, new colour': 'കഴിഞ്ഞ ഓർഡർ, പുതിയ നിറം',
   'Festival collection': 'ഫെസ്റ്റിവൽ കളക്ഷൻ',
   'Shipments': 'ഷിപ്പ്മെന്റുകൾ',
+  'Delivery': 'ഡെലിവറി',
+  'Washing': 'വാഷിംഗ്',
   'Log out': 'ലോഗ് ഔട്ട്',
 }
 
