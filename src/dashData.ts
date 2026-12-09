@@ -100,7 +100,7 @@ export const TODAY = [
   { id: 't1', time: '10:30', t: 'Call Lakshmi Textiles', d: '₹84,000 overdue' },
   { id: 't2', time: '12:00', t: 'Reply to Fathima Fashions', d: 'Asked about 3 dresses' },
   { id: 't3', time: '4 PM', t: 'Bus handover', d: '2 shops, 150 pcs' },
-  { id: 't4', time: 'Thu', t: 'Washing batch K-204', d: 'Returns from Punjab' },
+  { id: 't4', time: 'Thu', t: 'Washing batch K-204', d: 'Reaches Ludhiana, 6 hours late' },
 ]
 
 export const inr = (n: number) => '₹' + n.toLocaleString('en-IN')

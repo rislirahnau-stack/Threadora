@@ -8,22 +8,24 @@ import {
 import { translate, type Lang } from './i18n'
 import { OrdersPage, type OrderFilter } from './Orders'
 import { AiStudio } from './AiStudio'
+import { CataloguePage, DispatchPage, EnquiriesPage, PaymentsPage, ShipmentsPage, ShopsPage, StockPage } from './Pages'
 import './dash.css'
 
-type Page = 'overview' | 'enquiries' | 'catalogue' | 'ai' | 'stock' | 'orders' | 'payments' | 'dispatch' | 'shops'
+type Page = 'overview' | 'enquiries' | 'catalogue' | 'ai' | 'stock' | 'orders' | 'payments' | 'dispatch' | 'shipments' | 'shops'
 type Focus = 'orders' | 'stock' | 'payments' | 'catalogue' | null
 type T = (s: string) => string
 
-const NAV: { id: Page; label: string; badge?: number }[] = [
-  { id: 'overview', label: 'Overview' },
-  { id: 'enquiries', label: 'Enquiries', badge: ORDERS.filter((x) => x.stage === 'enquiry').length },
-  { id: 'orders', label: 'Orders', badge: ORDERS.filter((x) => OPEN_STAGES.includes(x.stage)).length },
-  { id: 'stock', label: 'Stock' },
-  { id: 'catalogue', label: 'Catalogue' },
-  { id: 'ai', label: 'AI Design' },
-  { id: 'payments', label: 'Payments' },
-  { id: 'dispatch', label: 'Dispatch' },
-  { id: 'shops', label: 'Shops' },
+const NAV: { id: Page; label: string; icon: ReactNode; badge?: number }[] = [
+  { id: 'overview', label: 'Overview', icon: <I.Home size={18} /> },
+  { id: 'enquiries', label: 'Enquiries', icon: <I.Chat size={18} />, badge: ORDERS.filter((x) => x.stage === 'enquiry').length },
+  { id: 'orders', label: 'Orders', icon: <I.Clipboard size={18} />, badge: ORDERS.filter((x) => OPEN_STAGES.includes(x.stage)).length },
+  { id: 'stock', label: 'Stock', icon: <I.Box size={18} /> },
+  { id: 'catalogue', label: 'Catalogue', icon: <I.Tag size={18} /> },
+  { id: 'ai', label: 'AI Design', icon: <I.Sparkles size={18} /> },
+  { id: 'payments', label: 'Payments', icon: <I.Wallet size={18} /> },
+  { id: 'dispatch', label: 'Dispatch', icon: <I.Truck size={18} /> },
+  { id: 'shipments', label: 'Shipments', icon: <I.Route size={18} /> },
+  { id: 'shops', label: 'Shops', icon: <I.Store size={18} /> },
 ]
 
 const OFFICE_CHAT = 'https://wa.me/?text=' + encodeURIComponent('Hi, I need help with Threadora.')
@@ -36,11 +38,11 @@ function Avatar({ name }: { name: string }) {
   return <span className="ava" style={{ background: tint(name) }} aria-hidden="true">{initials(name)}</span>
 }
 
-export function Dashboard({ name, photo, cats, task }: { name: string; photo: string | null; cats: string[]; task?: Focus }) {
+export function Dashboard({ name, photo, cats, task, onLogout }: { name: string; photo: string | null; cats: string[]; task?: Focus; onLogout: () => void }) {
   const [page, setPage] = useState<Page>('overview')
+  const [menu, setMenu] = useState(false)
   const [filter, setFilter] = useState<OrderFilter>('open')
   const [query, setQuery] = useState('')
-  const [searchOpen, setSearchOpen] = useState(false)
   const [lang, setLang] = useState<Lang>('en')
   const [toast, setToast] = useState<string | null>(null)
   const t = translate(lang)
@@ -54,47 +56,52 @@ export function Dashboard({ name, photo, cats, task }: { name: string; photo: st
   const first = name.trim().split(/\s+/)[0] || 'there'
   const picked = cats.length ? cats : ['kurtis', 'gowns']
 
-  const go = (p: Page) => { setPage(p); if (p === 'orders') setFilter('open'); window.scrollTo(0, 0) }
+  const go = (p: Page) => { setPage(p); setMenu(false); if (p === 'orders') setFilter('open'); window.scrollTo(0, 0) }
   const openOrders = (f: OrderFilter) => { setFilter(f); setPage('orders'); window.scrollTo(0, 0) }
   const onSearch = (q: string) => { setQuery(q); if (q && page !== 'orders') { setFilter('all'); setPage('orders') } }
 
   return (
-    <div className="dash" lang={lang === 'ml' ? 'ml' : 'en'}>
-      <header className="dtop">
-        <div className="logo">Threadora<span className="dot">.</span></div>
-
-        <nav className="pnav" aria-label="Main">
+    <div className="dash side" lang={lang === 'ml' ? 'ml' : 'en'}>
+      <aside className={`snav ${menu ? 'open' : ''}`} aria-label="Main">
+        <div className="snav-top">
+          <div className="logo">Threadora<span className="dot">.</span></div>
+          <button className="iconbtn sm snav-close" aria-label="Close menu" onClick={() => setMenu(false)}><I.X size={18} /></button>
+        </div>
+        <nav className="snav-list">
           {NAV.map((n) => (
             <button key={n.id} className={page === n.id ? 'on' : ''} aria-current={page === n.id ? 'page' : undefined} onClick={() => go(n.id)}>
-              {n.id === 'ai' && <I.Sparkles size={15} />}{t(n.label)}{n.badge ? <span className="badge">{n.badge}</span> : null}
+              {n.icon}<span>{t(n.label)}</span>{n.badge ? <span className="badge">{n.badge}</span> : null}
             </button>
           ))}
         </nav>
+        <div className="snav-me">
+          <span className="av">{photo ? <img src={photo} alt="" /> : initials(name || first)}</span>
+          <span className="nm"><b>{first}</b><span>{OFFICE.role}</span></span>
+          <button className="iconbtn sm" aria-label={t('Log out')} title={t('Log out')} onClick={onLogout}><I.LogOut size={18} /></button>
+        </div>
+      </aside>
+      {menu && <div className="scrim" onClick={() => setMenu(false)} aria-hidden="true" />}
 
+      <div className="dbody">
+      <header className="dtop">
+        <button className="iconbtn menu-btn" aria-label="Open menu" aria-expanded={menu} onClick={() => setMenu(true)}><I.Menu size={18} /></button>
+        <div className="logo m-logo">Threadora<span className="dot">.</span></div>
+        <label className="dsearch">
+          <I.Search size={17} />
+          <span className="sr">{t('Search shop, dress or order')}</span>
+          <input type="search" placeholder={t('Search shop, dress or order')} value={query}
+            onChange={(e) => onSearch(e.target.value)}
+            onKeyDown={(e) => { if (e.key === 'Escape') onSearch('') }} />
+        </label>
         <div className="dtop-right">
-          {searchOpen || query ? (
-            <label className="dsearch">
-              <I.Search size={17} />
-              <span className="sr">{t('Search shop, dress or order')}</span>
-              <input type="search" autoFocus placeholder={t('Search shop, dress or order')} value={query}
-                onChange={(e) => onSearch(e.target.value)} onBlur={() => setSearchOpen(false)}
-                onKeyDown={(e) => { if (e.key === 'Escape') { onSearch(''); setSearchOpen(false) } }} />
-            </label>
-          ) : (
-            <button className="iconbtn" aria-label={t('Search shop, dress or order')} onClick={() => setSearchOpen(true)}><I.Search size={18} /></button>
-          )}
           <div className="lang" role="group" aria-label="Language">
             <button aria-pressed={lang === 'en'} onClick={() => setLang('en')}>EN</button>
             <button aria-pressed={lang === 'ml'} onClick={() => setLang('ml')} lang="ml">മല</button>
           </div>
-          <a className="iconbtn" href={OFFICE_CHAT} target="_blank" rel="noreferrer" aria-label={t('Chat with office')} title={t('Chat with office')}>
-            <I.Help size={18} />
+          <a className="iconbtn wa" href={OFFICE_CHAT} target="_blank" rel="noreferrer" aria-label={t('Chat with office')} title={t('Chat with office')}>
+            <I.WhatsApp size={18} />
           </a>
           <Bell t={t} />
-          <div className="me">
-            <span className="av">{photo ? <img src={photo} alt="" /> : initials(name || first)}</span>
-            <span className="nm"><b>{first}</b><span>{OFFICE.role}</span></span>
-          </div>
         </div>
       </header>
 
@@ -107,14 +114,15 @@ export function Dashboard({ name, photo, cats, task }: { name: string; photo: st
             onBack={() => { setQuery(''); setPage('overview') }} />
         )}
         {page === 'ai' && <AiStudio t={t} picked={picked} notify={setToast} />}
-        {page !== 'overview' && page !== 'orders' && page !== 'ai' && (
-          <section className="soon">
-            <h1>{t(NAV.find((n) => n.id === page)!.label)}</h1>
-            <p>This page is being designed next. Overview and Orders work today.</p>
-            <button className="pbtn dark" onClick={() => setPage('overview')}><I.ArrowLeft size={16} /> {t('Overview')}</button>
-          </section>
-        )}
+        {page === 'enquiries' && <EnquiriesPage t={t} notify={setToast} />}
+        {page === 'stock' && <StockPage t={t} notify={setToast} />}
+        {page === 'catalogue' && <CataloguePage t={t} notify={setToast} />}
+        {page === 'payments' && <PaymentsPage t={t} notify={setToast} />}
+        {page === 'dispatch' && <DispatchPage t={t} notify={setToast} />}
+        {page === 'shipments' && <ShipmentsPage t={t} notify={setToast} />}
+        {page === 'shops' && <ShopsPage t={t} />}
       </main>
+      </div>
 
       {toast && <div className="toast" role="status">{toast}</div>}
     </div>
@@ -140,7 +148,7 @@ function Bell({ t }: { t: T }) {
       {open && (
         <div className="pop" role="dialog" aria-label={t('Notifications')}>
           <b>{t('Notifications')}</b>
-          <p><I.Alert size={15} /> Washing batch K-204 is delayed. Returns Thursday.</p>
+          <p><I.Alert size={15} /> Washing batch K-204 is 6 hours late on the way to Punjab.</p>
           <p><I.Card size={15} /> Lakshmi Textiles payment is 2 days overdue.</p>
           <p><I.Chat size={15} /> 2 enquiries waiting over 1 hour.</p>
         </div>
@@ -210,7 +218,7 @@ function Overview({ t, lang, first, picked, focus, openOrders, notify }: {
           <span className="aic">{alert === 'open' ? <I.Alert size={18} /> : <I.Check size={18} />}</span>
           <p>
             {alert === 'open'
-              ? <><b>{t('Washing delayed.')}</b> {t('Batch K-204 is in Punjab and returns Thursday. 2 orders are affected.')}</>
+              ? <><b>{t('Washing delayed.')}</b> {t('Batch K-204 is 6 hours late on the way to Punjab. 2 orders are affected.')}</>
               : <><b>{t('Buyers notified.')}</b> {t('Lakshmi Textiles and Anu Garments got a WhatsApp update about the delay.')}</>}
           </p>
           {alert === 'open' && <button className="pbtn warn" onClick={() => setAlert('sent')}>{t('Notify buyers')}</button>}

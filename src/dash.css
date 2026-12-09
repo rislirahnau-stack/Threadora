@@ -242,3 +242,65 @@ table.sr { display: block; }
 /* Demo restart control: small round button so it does not cover cards */
 .dash + .restart { width: 40px; height: 40px; padding: 0; font-size: 0; border-radius: 50%; display: grid; place-items: center; }
 .dash + .restart::before { content: '↺'; font-size: 18px; }
+
+/* ---------- Side navigation layout (replaces the top pill nav) ---------- */
+.dash.side { display: grid; grid-template-columns: 248px minmax(0, 1fr); min-height: 100vh; }
+.snav { position: sticky; top: 0; height: 100vh; display: flex; flex-direction: column; gap: 4px; padding: 24px 16px 16px; background: var(--dark); color: #cfe3d7; overflow-y: auto; z-index: 40; }
+.snav-top { display: flex; align-items: center; justify-content: space-between; padding: 0 10px 18px; }
+.snav .logo { color: #fff; font-size: 24px; }
+.snav-close { display: none !important; color: #cfe3d7 !important; }
+.snav-list { display: grid; gap: 4px; }
+.snav-list button { position: relative; display: flex; align-items: center; gap: 12px; height: 44px; padding: 0 12px; border: 0; border-radius: 12px; background: transparent; color: #cfe3d7; font-weight: 500; font-size: 14.5px; text-align: left; }
+.snav-list button svg { color: #a9c7b6; flex: none; }
+.snav-list button span:first-of-type { flex: 1; }
+.snav-list button:hover { background: rgba(255, 255, 255, 0.06); color: #fff; }
+.snav-list button.on { background: #2a5a45; color: #fff; font-weight: 600; }
+.snav-list button.on svg { color: #fff; }
+.snav-list button.on::before { content: ''; position: absolute; left: -16px; top: 11px; width: 4px; height: 22px; border-radius: 2px; background: #de8a19; }
+.snav-list button:focus-visible { outline: 2px solid #de8a19; outline-offset: 1px; }
+.snav .badge { background: #de8a19; margin-left: 0; }
+.snav-me { margin-top: auto; display: flex; align-items: center; gap: 10px; padding: 14px 8px 4px; border-top: 1px solid rgba(255, 255, 255, 0.08); }
+.snav-me .av { width: 40px; height: 40px; flex: none; border-radius: 50%; background: var(--green); color: #fff; display: grid; place-items: center; font-weight: 700; overflow: hidden; }
+.snav-me .av img { width: 100%; height: 100%; object-fit: cover; }
+.snav-me .nm { flex: 1; display: grid; line-height: 1.25; min-width: 0; }
+.snav-me .nm b { color: #fff; font-size: 14px; }
+.snav-me .nm span { font-size: 12.5px; color: #a9c7b6; }
+.snav-me .iconbtn.sm { color: #a9c7b6; }
+.snav-me .iconbtn.sm:hover { color: #fff; background: rgba(255, 255, 255, 0.08); }
+.dbody { min-width: 0; }
+.dash.side .dtop { display: flex; align-items: center; gap: 10px; padding: 20px 40px 8px; grid-template-columns: none; }
+.dash.side .dsearch { flex: 1; width: auto; position: static; box-shadow: inset 0 0 0 1px var(--line); animation: none; }
+.dash.side .dsearch:focus-within { box-shadow: inset 0 0 0 2px var(--green); }
+.dash.side .dtop-right { display: flex; }
+.dash.side .iconbtn.wa { color: var(--green); }
+.dash.side .menu-btn, .dash.side .m-logo { display: none; }
+.dash.side .main { max-width: 1280px; margin: 0; padding: 8px 40px 48px; }
+.dash.side .ov .hello { margin-top: 10px; }
+.scrim { display: none; }
+
+@media (max-width: 1100px) {
+  .dash.side { grid-template-columns: minmax(0, 1fr); }
+  .snav { position: fixed; left: 0; top: 0; bottom: 0; width: 272px; z-index: 60; transform: translateX(-100%); transition: transform 0.2s ease; box-shadow: 0 0 40px rgba(0, 0, 0, 0.25); }
+  .snav.open { transform: none; }
+  .snav-close { display: grid !important; }
+  .dash.side .scrim { display: block; position: fixed; inset: 0; z-index: 55; background: rgba(17, 24, 20, 0.35); }
+  .dash.side .menu-btn { display: grid; }
+  .dash.side .m-logo { display: block; font-size: 22px; }
+  .dash.side .dtop { padding: 14px 24px 8px; }
+  .dash.side .main { padding: 8px 24px 48px; }
+}
+@media (max-width: 760px) {
+  .dash.side .dtop { flex-wrap: wrap; padding: 12px 16px 6px; gap: 8px; }
+  .dash.side .m-logo { flex: 1; }
+  .dash.side .dsearch { order: 5; flex-basis: 100%; }
+  .dash.side .dtop-right { display: flex; gap: 8px; }
+  .dash.side .dtop-right .iconbtn.wa { display: grid; }
+  .dash.side .main { padding: 4px 16px 40px; }
+}
+@media (max-width: 760px) {
+  .dash.side .dtop { flex-wrap: wrap; column-gap: 6px; }
+  .dash.side .m-logo { font-size: 19px; min-width: 0; }
+  .dash.side .dtop .iconbtn { width: 40px; height: 40px; }
+  .dash.side .dtop-right { gap: 6px; }
+  .dash.side .lang button { min-width: 34px; height: 32px; padding: 0 8px; }
+}

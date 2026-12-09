@@ -18,7 +18,7 @@ const ML: Record<string, string> = {
   'Share catalogue': 'കാറ്റലോഗ് ഷെയർ ചെയ്യുക',
   'New order': 'പുതിയ ഓർഡർ',
   'Washing delayed.': 'വാഷിംഗ് വൈകുന്നു.',
-  'Batch K-204 is in Punjab and returns Thursday. 2 orders are affected.': 'ബാച്ച് K-204 പഞ്ചാബിലാണ്, വ്യാഴാഴ്ച തിരിച്ചെത്തും. 2 ഓർഡറുകളെ ബാധിക്കും.',
+  'Batch K-204 is 6 hours late on the way to Punjab. 2 orders are affected.': 'ബാച്ച് K-204 പഞ്ചാബിലേക്കുള്ള വഴിയിൽ 6 മണിക്കൂർ വൈകുന്നു. 2 ഓർഡറുകളെ ബാധിക്കും.',
   'Notify buyers': 'ബയർമാരെ അറിയിക്കുക',
   'Buyers notified.': 'ബയർമാരെ അറിയിച്ചു.',
   'Lakshmi Textiles and Anu Garments got a WhatsApp update about the delay.': 'ലക്ഷ്മി ടെക്സ്റ്റൈൽസിനും അനു ഗാർമെന്റ്സിനും വൈകുന്ന വിവരം WhatsApp-ൽ അയച്ചു.',
@@ -127,6 +127,8 @@ const ML: Record<string, string> = {
   'Kids frock': 'കുട്ടികളുടെ ഫ്രോക്ക്',
   'Last order, new colour': 'കഴിഞ്ഞ ഓർഡർ, പുതിയ നിറം',
   'Festival collection': 'ഫെസ്റ്റിവൽ കളക്ഷൻ',
+  'Shipments': 'ഷിപ്പ്മെന്റുകൾ',
+  'Log out': 'ലോഗ് ഔട്ട്',
 }
 
 export const translate = (lang: Lang) => (s: string) => (lang === 'ml' ? ML[s] ?? s : s)

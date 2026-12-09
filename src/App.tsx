@@ -161,8 +161,8 @@ export default function App() {
   if (screen === 'dashboard') {
     return (
       <>
-        <Dashboard name={name} photo={photo} cats={cats} task={task === 'stock' || task === 'payments' || task === 'orders' || task === 'catalogue' ? task : null} />
-        <button className="restart" onClick={restart}><I.LogOut size={14} /> Log out</button>
+        <Dashboard name={name} photo={photo} cats={cats} onLogout={restart}
+          task={task === 'stock' || task === 'payments' || task === 'orders' || task === 'catalogue' ? task : null} />
       </>
     )
   }
