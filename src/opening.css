@@ -1,0 +1,79 @@
+/* Second loader: "Opening your sales desk" — Threadora hub threading out to every shop */
+.op { position: fixed; inset: 0; overflow: hidden; color: #101828; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: clamp(4px, 1.4vh, 16px); padding: 24px 16px;
+  background: linear-gradient(180deg, #F6EFE6 0%, #FBFAF7 60%); }
+.op-cloud { position: absolute; height: 26px; border-radius: 40px; background: #fff; opacity: .7;
+  animation: opCloud 18s linear infinite; }
+.op-cloud::before, .op-cloud::after { content: ''; position: absolute; border-radius: 50%; background: inherit; }
+.op-cloud::before { width: 36px; height: 36px; left: 18px; top: -18px; }
+.op-cloud::after { width: 26px; height: 26px; left: 46px; top: -12px; }
+.op-cloud.c1 { width: 110px; top: 14%; left: 10%; }
+.op-cloud.c2 { width: 90px; top: 26%; right: 12%; animation-duration: 22s; animation-direction: reverse; transform: scale(.8); }
+.op-cloud.c3 { width: 70px; top: 66%; right: 7%; opacity: .55; animation-duration: 26s; }
+
+.op-scene { position: relative; z-index: 1; margin-bottom: -2vh; width: min(660px, 96vw); height: auto; max-height: 44vh; flex: none; overflow: visible; }
+.op-float { animation: opFloat 3.2s 1s ease-in-out infinite alternate; }
+.op-shadow { animation: opShadow 3.2s 1s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: center; }
+
+.op-card { --cw: min(440px, calc(100vw - 32px)); position: relative; z-index: 2; width: var(--cw); margin-top: calc((var(--cw) - 48px) * .31);
+  padding: 26px 24px 22px; border-radius: 28px; background: #fff;
+  box-shadow: 0 30px 60px -30px rgba(31, 44, 68, .28), 0 0 0 1px rgba(31, 44, 68, .06); animation: opUp .55s .15s cubic-bezier(.2, .8, .2, 1) both; }
+/* the porter walks along the card's top edge */
+.op-card .pb { position: absolute; left: 24px; width: calc(var(--cw) - 48px); top: calc((var(--cw) - 48px) * -.346); }
+.op-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 4px; }
+.op-hi { margin: 0; font-size: 14px; font-weight: 600; color: #C2410C; }
+@property --op-p { syntax: '<integer>'; initial-value: 0; inherits: false; }
+.op-pct { font: 800 14px/1 var(--font-head); color: #C2410C; background: #FDEBDD; padding: 6px 10px; border-radius: 99px;
+  font-variant-numeric: tabular-nums; counter-reset: p var(--op-p); animation: opPct 3s .3s cubic-bezier(.45, .05, .35, 1) both; }
+.op-pct::after { content: counter(p) '%'; }
+.op h1 { margin: 0 0 14px; font-family: var(--font-head); font-weight: 800; letter-spacing: -0.03em; line-height: 1.1;
+  font-size: clamp(24px, 3vw, 30px); color: #111; }
+.op-status { position: relative; height: 38px; margin: 0; padding-top: 14px; border-top: 1px solid #EFE9E0; overflow: hidden; }
+.op-msg { position: absolute; left: 0; right: 60px; top: 14px; margin: 0; display: flex; align-items: center; gap: 10px;
+  font-size: 15px; font-weight: 500; color: #4A4A4A; white-space: nowrap; animation: opMsg var(--d) var(--t) cubic-bezier(.3, .7, .3, 1) both; }
+.op-msg.last { color: #2E7D57; font-weight: 600; animation: opMsgLast .45s var(--t) cubic-bezier(.2, 1, .3, 1.2) both; }
+.op-msg i { position: relative; width: 20px; height: 20px; flex: none; border-radius: 50%; }
+.op-msg i.spin { border: 2px solid #EFE4D6; border-top-color: #F2620F; animation: opSpin .7s linear infinite; }
+.op-msg i.tick { background: #2E7D57 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M5.5 10.5l3 3 6-6.5' fill='none' stroke='white' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/100% no-repeat; }
+.op-dots { position: absolute; right: 0; top: 22px; display: flex; gap: 5px; }
+.op-dots b { width: 7px; height: 7px; border-radius: 50%; background: #E6DED2; animation: opDot .3s var(--t) both; }
+
+.op-pop { animation: opPop .55s cubic-bezier(.2, .9, .3, 1.3) both; transform-box: fill-box; transform-origin: 50% 100%; }
+.op-bob { animation: opBob .3s ease-in-out infinite alternate; }
+.op-stroll { animation: opStroll 2.6s ease-in-out infinite alternate; }
+.op-leg { animation: opLeg .3s ease-in-out infinite alternate; }
+.op-leg.b { animation-direction: alternate-reverse; }
+.op-sway { transform-box: fill-box; transform-origin: 50% 100%; animation: opSway 2.4s ease-in-out infinite alternate; }
+.op-glow { animation: opGlow 1.8s ease-in-out infinite alternate; }
+.op-van-in { animation: opUp .5s 1s both; }
+.op-badge { animation: opBadge .5s cubic-bezier(.2, 1, .3, 1.5) both; transform-box: fill-box; transform-origin: 50% 100%; }
+.op-thread { stroke-dasharray: 1; stroke-dashoffset: 1; animation: opDraw .7s cubic-bezier(.4, 0, .2, 1) forwards; }
+
+@keyframes opUp { from { opacity: 0; transform: translateY(14px); } }
+@keyframes opPop { from { opacity: 0; transform: translateY(22px) scale(.9); } }
+@keyframes opBob { to { transform: translateY(-1.5px); } }
+@keyframes opDraw { to { stroke-dashoffset: 0; } }
+@keyframes opFloat { to { transform: translateY(-12px); } }
+@keyframes opStroll { from { transform: translate(0, 0); } to { transform: translate(var(--sx), var(--sy)); } }
+@keyframes opLeg { from { transform: rotate(22deg); } to { transform: rotate(-22deg); } }
+@keyframes opSway { from { transform: rotate(-4deg); } to { transform: rotate(4deg); } }
+@keyframes opGlow { from { fill: #bfe0f0; } to { fill: #ffe9a8; } }
+@keyframes opShadow { to { transform: scale(.94); opacity: .7; } }
+@keyframes opBadge { from { opacity: 0; transform: translateY(8px) scale(.3); } }
+@keyframes opCloud { 50% { translate: 40px 0; } }
+@keyframes opPct { from { --op-p: 29; } to { --op-p: 100; } }
+@keyframes opMsg { 0% { opacity: 0; transform: translateY(18px); } 14%, 86% { opacity: 1; transform: none; } 100% { opacity: 0; transform: translateY(-18px); } }
+@keyframes opMsgLast { from { opacity: 0; transform: translateY(18px); } }
+@keyframes opDot { to { background: #F2620F; transform: scale(1.15); } }
+@keyframes opDone { from { color: #98a69e; } to { color: #4A4A4A; } }
+@keyframes opSpin { to { transform: rotate(360deg); } }
+@keyframes opTick { from { opacity: 0; transform: scale(.3) rotate(-90deg); } to { opacity: 1; transform: none; } }
+@keyframes opFill { to { width: 100%; } }
+@keyframes opStep { 0% { opacity: 0; transform: translateY(8px); } 20%, 80% { opacity: 1; transform: none; } 100% { opacity: 0; transform: translateY(-8px); } }
+@keyframes opStepLast { 0% { opacity: 0; transform: translateY(8px); } 20%, 100% { opacity: 1; transform: none; } }
+
+@media (max-width: 720px) { .op-cloud.c2, .op-cloud.c3 { display: none; } .op-card { margin-top: calc((var(--cw) - 48px) * .34); } }
+@media (prefers-reduced-motion: reduce) { .op * { animation-duration: .01ms !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; } }
+
+.op-after { position: relative; z-index: 2; margin-top: 18px; text-align: center; font-size: 14px; color: #6B6B6B; animation: opUp .5s both; }
+.op-after p { margin: 0 0 6px; }
