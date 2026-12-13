@@ -128,11 +128,11 @@ function SignIn({ t, d, set, next }: { t: T; d: Data; set: (p: Partial<Data>) =>
         {sending ? t.sendingTo(phone ? fmtPhone(v) : v.trim()) : err ? t.contactErr : phone ? t.phoneOk : t.contactHint}
       </p>
       <Btn type="submit" disabled={!v.trim()} busy={sending}>{sending ? t.sending : t.sendCode}</Btn>
-      <div className="login-row">
-        <span>{t.already[0]}</span>
-        <button type="button" className="login-btn" onClick={() => document.getElementById('contact')?.focus()}>{t.already[1]} →</button>
-        <small>{t.already[2]}</small>
-      </div>
+      <p className="login-row">
+        {t.already[0]}{' '}
+        <button type="button" className="login-btn" onClick={() => document.getElementById('contact')?.focus()}>{t.already[1]}</button>
+        {t.already[2]}
+      </p>
     </form>
   )
 }

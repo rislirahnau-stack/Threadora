@@ -24,7 +24,7 @@ const en = {
   sendCode: 'Send code',
   sending: 'Sending code…',
   sendingTo: (c: string) => `Sending a 6-digit code to ${c}`,
-  already: ['Already set up?', 'Log in', 'Use the same email or number.'],
+  already: ['Already set up?', 'Log in', ' with the same email or number.'],
 
   // help
   helpTitle: 'Talk to your office. They can add you or fix your details.',
@@ -180,7 +180,7 @@ const ml: Dict = {
   sendCode: 'കോഡ് അയയ്ക്കുക',
   sending: 'കോഡ് അയയ്ക്കുന്നു…',
   sendingTo: (c: string) => `${c} എന്നതിലേക്ക് 6 അക്ക കോഡ് അയയ്ക്കുന്നു`,
-  already: ['മുമ്പ് സെറ്റ് ചെയ്തതാണോ?', 'ലോഗിൻ ചെയ്യൂ', 'ഇതേ ഇമെയിലോ നമ്പറോ ഉപയോഗിക്കുക.'],
+  already: ['മുമ്പ് സെറ്റ് ചെയ്തതാണോ? ഇതേ ഇമെയിലോ നമ്പറോ ഉപയോഗിച്ച്', 'ലോഗിൻ ചെയ്യൂ', '.'],
 
   helpTitle: 'ഓഫീസുമായി സംസാരിക്കൂ. അവർക്ക് നിങ്ങളെ ചേർക്കാനോ വിവരങ്ങൾ ശരിയാക്കാനോ കഴിയും.',
   callOffice: 'ഓഫീസിൽ വിളിക്കുക',

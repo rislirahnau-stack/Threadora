@@ -312,8 +312,6 @@ button { cursor: pointer; }
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }
 
-.login-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px 10px; margin-top: 22px; padding: 14px 16px; border: 1px solid var(--line); border-radius: 14px; background: var(--soft); font-size: 15px; color: var(--grey-d); }
-.login-row span { font-weight: 500; }
-.login-btn { border: 0; background: none; padding: 0; color: var(--orange-t); font-weight: 700; font-size: 15px; }
+.login-row { margin: 18px 0 0; text-align: center; font-size: 14px; line-height: 1.5; color: var(--grey); }
+.login-btn { border: 0; background: none; padding: 0; font: inherit; color: var(--orange-t); font-weight: 700; cursor: pointer; }
 .login-btn:hover { text-decoration: underline; }
-.login-row small { flex-basis: 100%; text-align: center; font-size: 13px; color: var(--grey); }
